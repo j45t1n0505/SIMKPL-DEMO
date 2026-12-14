@@ -67,7 +67,14 @@
     },
     "extra": {
       "apiUrl": "http://10.0.2.2:8000/api/v1",
-      "appTagline": "Maritime Control Tower"
-    }
+      "appTagline": "Maritime Control Tower",
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "3f3fb596-561c-45a6-9178-48924a6387b6"
+      }
+    },
+    "owner": "j45t1n"
   }
 }
