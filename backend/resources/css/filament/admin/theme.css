@@ -1,0 +1,102 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../../app/Filament/Resources/**/*';
+@source '../../../../app/Filament/Pages/**/*';
+@source '../../../../app/Filament/Widgets/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* Command center backdrop: deep nautical chart atmosphere. */
+.fi-body {
+    background-color: #020617;
+    background-image:
+        radial-gradient(circle at 8% 0%, rgba(6, 182, 212, 0.14), transparent 32rem),
+        radial-gradient(circle at 92% 12%, rgba(14, 165, 233, 0.10), transparent 30rem),
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+    background-size: auto, auto, 42px 42px, 42px 42px;
+}
+
+.fi-sidebar {
+    background-image: linear-gradient(180deg, rgba(8, 47, 73, 0.94) 0%, rgba(2, 6, 23, 0.98) 58%, rgba(2, 6, 23, 1) 100%);
+    border-inline-end: 1px solid rgba(34, 211, 238, 0.12);
+}
+
+.fi-sidebar-header {
+    border-bottom: 1px solid rgba(34, 211, 238, 0.10);
+}
+
+.fi-sidebar-group-label {
+    color: rgba(125, 211, 252, 0.75);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+}
+
+.fi-sidebar-item-active a {
+    background-image: linear-gradient(90deg, rgba(6, 182, 212, 0.20), rgba(6, 182, 212, 0.04));
+    box-shadow: inset 3px 0 0 #22d3ee;
+    color: #e0f2fe;
+}
+
+.fi-topbar {
+    background-color: rgba(2, 6, 23, 0.82);
+    border-bottom: 1px solid rgba(34, 211, 238, 0.10);
+    backdrop-filter: blur(14px);
+}
+
+.fi-section,
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    background-color: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    box-shadow: 0 18px 45px -28px rgba(0, 0, 0, 0.85);
+}
+
+.fi-section-header-heading,
+.fi-ta-header-heading {
+    letter-spacing: 0.01em;
+}
+
+.fi-wi-stats-overview-stat {
+    background-image: linear-gradient(145deg, rgba(6, 182, 212, 0.10), rgba(15, 23, 42, 0.20) 48%);
+    transition: border-color 160ms ease, transform 160ms ease;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    border-color: rgba(34, 211, 238, 0.35);
+    transform: translateY(-1px);
+}
+
+.fi-ta-header-cell {
+    background-color: rgba(8, 47, 73, 0.45);
+    color: #bae6fd;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.fi-ta-row:hover {
+    background-color: rgba(6, 182, 212, 0.055);
+}
+
+.fi-badge {
+    font-weight: 600;
+    letter-spacing: 0.015em;
+}
+
+.fi-btn-color-primary {
+    background-image: linear-gradient(135deg, #0891b2, #0e7490);
+}
+
+.fi-avatar {
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.28);
+}
+
+/* Keep long SPB numbers readable. */
+.fi-ta-text {
+    text-wrap: pretty;
+}

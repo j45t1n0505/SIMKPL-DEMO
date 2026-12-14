@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="SIMKPL">
+    <rect width="64" height="64" rx="14" fill="#e0f2fe"/>
+    <circle cx="32" cy="32" r="22" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4 5" opacity="0.7"/>
+    <path d="M18 37.5h28l-4.2 8.5H22.2L18 37.5Z" fill="#0284c7"/>
+    <path d="M31 17v18.5M24 25h14M27.5 30.5h9" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M14 51.5c4-2.6 8-2.6 12 0 4-2.6 8-2.6 12 0 4-2.6 8-2.6 12 0" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+</svg>
