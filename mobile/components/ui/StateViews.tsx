@@ -1,16 +1,17 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Ship, TriangleAlert } from 'lucide-react-native';
 
+import { SonarBeacon } from '@/components/motion/SonarBeacon';
 import { Button } from '@/components/ui/Button';
 
 export function ScreenLoader({ label = 'Memuat data...' }: { label?: string }) {
   return (
-    <View className="flex-1 items-center justify-center gap-4 bg-navy-950 px-8">
-      <View className="h-16 w-16 items-center justify-center rounded-3xl border border-cyan-400/20 bg-cyan-500/10">
-        <Ship size={28} color="#22D3EE" />
+    <View className="flex-1 items-center justify-center gap-4 bg-abyss px-8">
+      <View className="h-16 w-16 items-center justify-center rounded-3xl border border-radar/25 bg-radar/10">
+        <Ship size={28} color="#00E5FF" />
       </View>
-      <ActivityIndicator size="small" color="#22D3EE" />
-      <Text className="text-sm text-slate-400">{label}</Text>
+      <SonarBeacon size={7} color="#00E5FF" />
+      <Text className="text-sm text-mist">{label}</Text>
     </View>
   );
 }
@@ -18,8 +19,8 @@ export function ScreenLoader({ label = 'Memuat data...' }: { label?: string }) {
 export function InlineLoader({ label = 'Memuat...' }: { label?: string }) {
   return (
     <View className="flex-row items-center justify-center gap-3 py-8">
-      <ActivityIndicator size="small" color="#22D3EE" />
-      <Text className="text-sm text-slate-400">{label}</Text>
+      <SonarBeacon size={6} color="#00E5FF" />
+      <Text className="text-sm text-mist">{label}</Text>
     </View>
   );
 }

@@ -1,22 +1,19 @@
 import type { Capabilities, MovementStatus, TrafficState } from '@/types/maritime';
 
 export const COLORS = {
-  navy950: '#060B16',
-  navy900: '#0B1120',
-  navy850: '#0E1728',
-  navy800: '#121E33',
-  navy700: '#1B2C47',
-  navy600: '#263B5B',
-  cyan: '#06B6D4',
-  cyanLight: '#22D3EE',
-  mint: '#2DD4BF',
-  emerald: '#10B981',
-  amber: '#F59E0B',
-  rose: '#F43F5E',
-  violet: '#8B5CF6',
-  slate400: '#94A3B8',
-  slate500: '#64748B',
-  white: '#F8FAFC',
+  abyss: '#040914',
+  hull: '#0B1426',
+  hullSoft: '#101C31',
+  hullRaised: '#16243B',
+  radar: '#00E5FF',
+  radarSoft: '#67F0FF',
+  harbor: '#FFB020',
+  spb: '#10B981',
+  alert: '#FF3B5C',
+  hairline: 'rgba(56, 189, 248, 0.16)',
+  mist: '#8BA6C9',
+  steel: '#4C6584',
+  white: '#F4FAFF',
 } as const;
 
 export const STORAGE_KEYS = {
@@ -44,27 +41,27 @@ export const STATUS_META: Record<MovementStatus, StatusMeta> = {
   },
   pending: {
     label: 'Menunggu',
-    textClass: 'text-amber-300',
-    containerClass: 'bg-amber-500/10 border-amber-400/30',
-    dotClass: 'bg-amber-400',
+    textClass: 'text-harbor',
+    containerClass: 'bg-harbor/10 border-harbor/35',
+    dotClass: 'bg-harbor',
   },
   approved: {
     label: 'Disetujui',
-    textClass: 'text-cyan-300',
-    containerClass: 'bg-cyan-500/10 border-cyan-400/30',
-    dotClass: 'bg-cyan-400',
+    textClass: 'text-radar',
+    containerClass: 'bg-radar/10 border-radar/35',
+    dotClass: 'bg-radar',
   },
   rejected: {
     label: 'Ditolak',
-    textClass: 'text-rose-300',
-    containerClass: 'bg-rose-500/10 border-rose-400/30',
-    dotClass: 'bg-rose-400',
+    textClass: 'text-alert-soft',
+    containerClass: 'bg-alert/10 border-alert/35',
+    dotClass: 'bg-alert',
   },
   completed: {
     label: 'Selesai',
-    textClass: 'text-emerald-300',
-    containerClass: 'bg-emerald-500/10 border-emerald-400/30',
-    dotClass: 'bg-emerald-400',
+    textClass: 'text-spb-soft',
+    containerClass: 'bg-spb/10 border-spb/35',
+    dotClass: 'bg-spb',
   },
   cancelled: {
     label: 'Dibatalkan',
@@ -84,8 +81,8 @@ export const TRAFFIC_CHIPS: TrafficChip[] = [
   { key: 'all', label: 'Semua', icon: 'all' },
   { key: 'scheduled', label: 'Jadwal Masuk', icon: 'inbound' },
   { key: 'berthed', label: 'Sedang Sandar', icon: 'anchor' },
-  { key: 'ready_departure', label: 'Siap Berangkat', icon: 'departure' },
-  { key: 'departed', label: 'Telah Berangkat', icon: 'outbound' },
+  { key: 'ready_departure', label: 'Siap SPB', icon: 'departure' },
+  { key: 'departed', label: 'Berangkat', icon: 'outbound' },
 ];
 
 export interface RoleBadgeMeta {
@@ -128,19 +125,19 @@ export function getRoleBadge(capabilities: Capabilities): RoleBadgeMeta {
 
 export const BERTH_AVAILABILITY_META = {
   available: {
-    label: 'Available',
-    containerClass: 'bg-emerald-500/10 border-emerald-400/30',
-    textClass: 'text-emerald-300',
-    dotClass: 'bg-emerald-400',
+    label: 'Tersedia',
+    containerClass: 'bg-spb/10 border-spb/30',
+    textClass: 'text-spb-soft',
+    dotClass: 'bg-spb',
   },
   occupied: {
-    label: 'Occupied',
-    containerClass: 'bg-rose-500/10 border-rose-400/30',
-    textClass: 'text-rose-300',
-    dotClass: 'bg-rose-400',
+    label: 'Terisi',
+    containerClass: 'bg-harbor/10 border-harbor/30',
+    textClass: 'text-harbor-soft',
+    dotClass: 'bg-harbor',
   },
   maintenance: {
-    label: 'Maintenance',
+    label: 'Perawatan',
     containerClass: 'bg-slate-500/10 border-slate-500/30',
     textClass: 'text-slate-300',
     dotClass: 'bg-slate-400',

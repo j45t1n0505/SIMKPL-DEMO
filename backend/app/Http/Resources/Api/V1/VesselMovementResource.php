@@ -5,6 +5,7 @@ namespace App\Http\Resources\Api\V1;
 use App\Enums\MovementStatus;
 use App\Enums\MovementType;
 use App\Models\VesselMovement;
+use App\Support\VoyageTelemetry;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,12 @@ class VesselMovementResource extends JsonResource
         $isBerthed = $status === MovementStatus::Approved
             && $this->berthed_at !== null
             && $this->actual_departure_at === null;
+        $phase = VoyageTelemetry::phase($this->resource);
+        $quickAction = VoyageTelemetry::quickAction(
+            $this->resource,
+            Gate::allows('update', $this->resource),
+            Gate::allows('approve', $this->resource),
+        );
 
         return [
             'id' => $this->id,
@@ -42,6 +49,11 @@ class VesselMovementResource extends JsonResource
             'status' => $statusValue,
             'status_label' => $status?->getLabel() ?? ucfirst($statusValue),
             'status_color' => $status?->getColor() ?? 'gray',
+            'voyage_phase' => $phase['phase'],
+            'voyage_phase_label' => $phase['label'],
+            'voyage_phase_caption' => $phase['caption'],
+            'voyage_phase_tone' => $phase['tone'],
+            'voyage_progress' => $phase['progress'],
             'voyage_number' => $this->voyage_number,
             'captain_name' => $this->captain_name,
             'eta' => $this->eta?->toIso8601String(),
@@ -90,11 +102,13 @@ class VesselMovementResource extends JsonResource
             'documents_count' => $this->whenCounted('documents'),
             'documents' => $this->whenLoaded('documents', fn () => VesselDocumentResource::collection($this->documents)->resolve()),
             'timeline' => $this->timeline(),
+            'quick_action' => $quickAction,
             'can' => [
                 'update' => Gate::allows('update', $this->resource),
                 'delete' => Gate::allows('delete', $this->resource),
                 'approve' => Gate::allows('approve', $this->resource),
                 'reject' => Gate::allows('reject', $this->resource),
+                'quick_status' => $quickAction !== null,
             ],
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

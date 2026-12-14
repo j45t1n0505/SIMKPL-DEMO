@@ -23,18 +23,25 @@ import {
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import {
+  ManifestSkeleton,
+  SlidingFilterPill,
+  SonarBeacon,
+  SwipeableManifestCard,
+} from '@/components/motion';
 import { FilterSheet } from '@/components/movements/FilterSheet';
-import { MovementCard } from '@/components/movements/MovementCard';
-import { TrafficChips } from '@/components/movements/TrafficChips';
 import { EmptyState, ErrorState } from '@/components/ui/StateViews';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useManifestActions } from '@/hooks/useManifestActions';
 import {
   useMasterDataQuery,
   useMovementsQuery,
 } from '@/hooks/useMaritimeQueries';
+import { useQuickStatusAction } from '@/hooks/useQuickStatusAction';
 import { cn } from '@/lib/cn';
+import { TRAFFIC_CHIPS } from '@/lib/constants';
 import { countActiveFilters } from '@/lib/movementFilters';
 import {
   firstValidationError,
@@ -44,18 +51,20 @@ import { exportMovementsExcel } from '@/services/downloadService';
 import type {
   MovementListParams,
   TrafficState,
+  VesselMovement,
 } from '@/types/maritime';
 
-function MovementSkeleton() {
-  return (
-    <View className="mb-3 h-40 rounded-3xl border border-white/[0.04] bg-white/[0.035]" />
-  );
-}
+const PILL_ITEMS = TRAFFIC_CHIPS.map((chip) => ({
+  key: chip.key,
+  label: chip.label,
+}));
 
 export default function MovementsScreen() {
   const { capabilities } = useAuth();
   const { showToast } = useFeedback();
   const masterData = useMasterDataQuery();
+  const quickStatus = useQuickStatusAction();
+  const { copyIdentity, exportManifest, exportingId } = useManifestActions();
 
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput, 400);
@@ -102,6 +111,14 @@ export default function MovementsScreen() {
     }
   };
 
+  const handleQuickStatus = (movement: VesselMovement) => {
+    if (quickStatus.isPending || !movement.quick_action) {
+      return;
+    }
+
+    quickStatus.mutate({ movement });
+  };
+
   const handleExport = async () => {
     if (!capabilities.can_export || exporting) {
       return;
@@ -128,18 +145,39 @@ export default function MovementsScreen() {
     : 'Daftar pergerakan gagal dimuat.';
 
   return (
-    <SafeAreaView className="flex-1 bg-navy-950" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-abyss" edges={['top']}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: -70,
+          right: -42,
+          width: 200,
+          height: 200,
+          borderRadius: 100,
+          backgroundColor: 'rgba(0, 229, 255, 0.04)',
+        }}
+      />
+
       <View className="px-5 pt-4">
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <Text className="text-[10px] font-semibold uppercase tracking-widest text-cyan-300/80">
-              Armada & Lalu Lintas
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <SonarBeacon size={5} color="#00E5FF" />
+              <Text className="text-[9px] font-bold uppercase tracking-[2.5px] text-radar-soft/80">
+                Manifest & Voyage
+              </Text>
+            </View>
             <Text className="mt-1 text-2xl font-bold text-white">
               Pergerakan Kapal
             </Text>
-            <Text className="mt-0.5 text-xs text-slate-500">
-              {total > 0 ? `${total} pergerakan ditemukan` : 'Kelola PKK dan pengajuan SPB'}
+            <Text
+              className="mt-0.5 text-[11px] text-mist"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {total > 0
+                ? `${total} manifest ditemukan · geser kartu untuk aksi cepat`
+                : 'Kelola PKK dan pengajuan SPB'}
             </Text>
           </View>
 
@@ -152,7 +190,7 @@ export default function MovementsScreen() {
                 onPress={() => {
                   void handleExport();
                 }}
-                className="h-11 w-11 items-center justify-center rounded-2xl border border-emerald-400/25 bg-emerald-500/10"
+                className="h-11 w-11 items-center justify-center rounded-2xl border border-spb/25 bg-spb/10"
                 style={{ opacity: exporting ? 0.6 : 1 }}
               >
                 {exporting ? (
@@ -171,8 +209,11 @@ export default function MovementsScreen() {
             >
               <SlidersHorizontal size={18} color="#CBD5E1" />
               {activeFilterCount > 0 ? (
-                <View className="absolute -right-1 -top-1 h-5 min-w-[20px] items-center justify-center rounded-full border border-navy-950 bg-cyan-400 px-1">
-                  <Text className="text-[9px] font-bold text-navy-950">
+                <View className="absolute -right-1 -top-1 h-5 min-w-[20px] items-center justify-center rounded-full border border-abyss bg-radar px-1">
+                  <Text
+                    className="text-[9px] font-bold text-abyss"
+                    style={{ fontVariant: ['tabular-nums'] }}
+                  >
                     {activeFilterCount}
                   </Text>
                 </View>
@@ -181,14 +222,14 @@ export default function MovementsScreen() {
           </View>
         </View>
 
-        <View className="mt-4 flex-row items-center gap-2.5 rounded-2xl border border-white/10 bg-navy-900/80 px-3.5">
-          <Search size={17} color="#64748B" />
+        <View className="mt-4 flex-row items-center gap-2.5 rounded-2xl border border-white/10 bg-hull/80 px-3.5">
+          <Search size={17} color="#4C6584" />
           <TextInput
             value={searchInput}
             onChangeText={setSearchInput}
             placeholder="Cari PKK, SPB, kapal, IMO, kapten..."
-            placeholderTextColor="#64748B"
-            selectionColor="#22D3EE"
+            placeholderTextColor="#4C6584"
+            selectionColor="#00E5FF"
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="search"
@@ -200,13 +241,17 @@ export default function MovementsScreen() {
               hitSlop={8}
               accessibilityLabel="Hapus pencarian"
             >
-              <X size={16} color="#94A3B8" />
+              <X size={16} color="#8BA6C9" />
             </Pressable>
           ) : null}
         </View>
 
         <View className="mt-3">
-          <TrafficChips active={traffic} onChange={setTraffic} />
+          <SlidingFilterPill
+            items={PILL_ITEMS}
+            active={traffic}
+            onChange={setTraffic}
+          />
         </View>
 
         <View className="mt-3 flex-row items-center justify-between">
@@ -215,15 +260,18 @@ export default function MovementsScreen() {
             className={cn(
               'flex-row items-center gap-2 rounded-full border px-3 py-2',
               activeFilterCount > 0
-                ? 'border-cyan-400/35 bg-cyan-500/10'
+                ? 'border-radar/40 bg-radar/10'
                 : 'border-white/[0.08] bg-white/[0.03]',
             )}
           >
-            <Filter size={13} color={activeFilterCount > 0 ? '#67E8F9' : '#64748B'} />
+            <Filter
+              size={13}
+              color={activeFilterCount > 0 ? '#67F0FF' : '#4C6584'}
+            />
             <Text
               className={cn(
                 'text-[11px] font-semibold',
-                activeFilterCount > 0 ? 'text-cyan-200' : 'text-slate-400',
+                activeFilterCount > 0 ? 'text-radar-soft' : 'text-mist',
               )}
             >
               {activeFilterCount > 0
@@ -238,17 +286,19 @@ export default function MovementsScreen() {
                 onPress={resetAll}
                 className="flex-row items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-2"
               >
-                <RotateCcw size={11} color="#94A3B8" />
-                <Text className="text-[10px] font-medium text-slate-400">Reset</Text>
+                <RotateCcw size={11} color="#8BA6C9" />
+                <Text className="text-[10px] font-medium text-mist">Reset</Text>
               </Pressable>
             ) : null}
 
             <Pressable
-              onPress={() => setSortDir((previous) => (previous === 'desc' ? 'asc' : 'desc'))}
+              onPress={() =>
+                setSortDir((previous) => (previous === 'desc' ? 'asc' : 'desc'))
+              }
               className="flex-row items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-2"
             >
-              <ArrowDownWideNarrow size={12} color="#94A3B8" />
-              <Text className="text-[10px] font-medium text-slate-400">
+              <ArrowDownWideNarrow size={12} color="#8BA6C9" />
+              <Text className="text-[10px] font-medium text-mist">
                 {sortDir === 'desc' ? 'Terbaru' : 'Terlama'}
               </Text>
             </Pressable>
@@ -260,15 +310,22 @@ export default function MovementsScreen() {
         data={items}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
-          <MovementCard
+          <SwipeableManifestCard
             movement={item}
             onPress={() => router.push(`/movement/${item.id}`)}
+            onQuickStatus={handleQuickStatus}
+            onCopyIdentity={copyIdentity}
+            onExport={exportManifest}
+            quickStatusLoading={
+              quickStatus.isPending && quickStatus.variables?.movement.id === item.id
+            }
+            exporting={exportingId === item.id}
           />
         )}
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 14,
-          paddingBottom: capabilities.can_create_movements ? 130 : 40,
+          paddingBottom: capabilities.can_create_movements ? 132 : 40,
         }}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -280,18 +337,14 @@ export default function MovementsScreen() {
             onRefresh={() => {
               void movements.refetch();
             }}
-            tintColor="#22D3EE"
-            colors={['#22D3EE']}
-            progressBackgroundColor="#0E1728"
+            tintColor="#00E5FF"
+            colors={['#00E5FF']}
+            progressBackgroundColor="#07101F"
           />
         }
         ListEmptyComponent={
           movements.isLoading ? (
-            <View className="gap-3">
-              <MovementSkeleton />
-              <MovementSkeleton />
-              <MovementSkeleton />
-            </View>
+            <ManifestSkeleton count={4} />
           ) : movements.isError ? (
             <ErrorState
               compact
@@ -303,7 +356,7 @@ export default function MovementsScreen() {
           ) : (
             <EmptyState
               compact
-              icon={<Ship size={24} color="#64748B" />}
+              icon={<Ship size={24} color="#4C6584" />}
               title="Tidak ada pergerakan"
               message={
                 hasActiveState
@@ -318,15 +371,17 @@ export default function MovementsScreen() {
         ListFooterComponent={
           movements.isFetchingNextPage ? (
             <View className="flex-row items-center justify-center gap-2 py-5">
-              <ActivityIndicator size="small" color="#22D3EE" />
-              <Text className="text-xs text-slate-500">Memuat data berikutnya...</Text>
+              <SonarBeacon size={5} color="#00E5FF" />
+              <Text className="text-[10px] uppercase tracking-widest text-steel">
+                Memuat manifest berikutnya...
+              </Text>
             </View>
           ) : items.length > 0 ? (
             <View className="items-center py-4">
-              <Text className="text-[10px] uppercase tracking-widest text-slate-700">
+              <Text className="text-[10px] uppercase tracking-widest text-steel/70">
                 {movements.hasNextPage
                   ? 'Gulir untuk memuat lebih banyak'
-                  : 'Semua data telah dimuat'}
+                  : 'Semua manifest telah dimuat'}
               </Text>
             </View>
           ) : null
@@ -342,7 +397,7 @@ export default function MovementsScreen() {
           style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
         >
           <LinearGradient
-            colors={['#22D3EE', '#0EA5E9']}
+            colors={['#00E5FF', '#10B981']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={{
@@ -352,10 +407,14 @@ export default function MovementsScreen() {
               borderRadius: 999,
               paddingHorizontal: 18,
               paddingVertical: 13,
+              shadowColor: '#00E5FF',
+              shadowOpacity: 0.35,
+              shadowRadius: 14,
+              shadowOffset: { width: 0, height: 4 },
             }}
           >
-            <Plus size={18} color="#06101F" />
-            <Text className="text-sm font-bold text-navy-950">PKK Baru</Text>
+            <Plus size={18} color="#040914" strokeWidth={2.8} />
+            <Text className="text-sm font-bold text-abyss">Tambah PKK</Text>
           </LinearGradient>
         </Pressable>
       ) : null}
@@ -365,7 +424,7 @@ export default function MovementsScreen() {
         onClose={() => setFilterOpen(false)}
         initialFilters={filters}
         masterData={masterData.data}
-        onApply={(next) => setFilters(next)}
+        onApply={setFilters}
       />
     </SafeAreaView>
   );

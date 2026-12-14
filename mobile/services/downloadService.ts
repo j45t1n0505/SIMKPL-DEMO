@@ -4,7 +4,12 @@ import * as Sharing from 'expo-sharing';
 import { buildQueryParams } from '@/lib/movementFilters';
 import { getApiOrigin, resolveApiAssetUrl } from '@/lib/serverConfig';
 import { ApiError, getApiToken, triggerUnauthorized } from '@/services/api';
-import type { DownloadResult, MovementListParams, VesselDocument } from '@/types/maritime';
+import type {
+  DownloadResult,
+  MovementListParams,
+  VesselDocument,
+  VesselMovement,
+} from '@/types/maritime';
 
 function encodeQuery(query: Record<string, string>): string {
   return Object.entries(query)
@@ -137,6 +142,28 @@ export async function exportMovementsExcel(params: MovementListParams): Promise<
   const url = `${getApiOrigin()}/api/v1/vessel-movements/export/excel${query ? `?${query}` : ''}`;
   const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
   const fallback = `laporan-pergerakan-kapal-${timestamp}.xlsx`;
+
+  const file = await downloadFile(
+    url,
+    fallback,
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  );
+
+  await shareFile(file);
+
+  return file;
+}
+
+export async function exportSingleManifest(
+  movement: Pick<
+    VesselMovement,
+    'id' | 'reference_number' | 'spb_number' | 'vessel'
+  >,
+): Promise<DownloadResult> {
+  const url = `${getApiOrigin()}/api/v1/vessel-movements/${movement.id}/export/excel`;
+  const identity =
+    movement.spb_number ?? movement.reference_number ?? `pkk-${movement.id}`;
+  const fallback = `manifest-${sanitizeFileName(identity)}.xlsx`;
 
   const file = await downloadFile(
     url,

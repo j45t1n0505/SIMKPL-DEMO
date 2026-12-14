@@ -1,6 +1,6 @@
 {
   "name": "simkpl-maritime",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -23,11 +23,13 @@
     "@tanstack/react-query": "^5.62.7",
     "axios": "^1.7.9",
     "expo": "~52.0.0",
+    "expo-blur": "~14.0.3",
     "expo-build-properties": "~0.13.1",
     "expo-clipboard": "~7.0.0",
     "expo-constants": "~17.0.0",
     "expo-file-system": "~18.0.0",
     "expo-font": "~13.0.0",
+    "expo-haptics": "~14.0.1",
     "expo-linear-gradient": "~14.0.0",
     "expo-linking": "~7.0.0",
     "expo-router": "~4.0.0",

@@ -6,6 +6,7 @@ use App\Exports\VesselMovementExport;
 use App\Http\Controllers\Api\V1\Concerns\ApiResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexVesselMovementRequest;
+use App\Http\Requests\Api\V1\QuickUpdateVesselMovementStatusRequest;
 use App\Http\Requests\Api\V1\StoreVesselMovementRequest;
 use App\Http\Requests\Api\V1\UpdateVesselMovementRequest;
 use App\Http\Requests\Api\V1\UpdateVesselMovementStatusRequest;
@@ -13,9 +14,12 @@ use App\Http\Resources\Api\V1\VesselMovementResource;
 use App\Models\VesselMovement;
 use App\Services\VesselMovementService;
 use App\Support\VesselMovementQuery;
+use App\Support\VoyageTelemetry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
 class VesselMovementApiController extends Controller
@@ -148,6 +152,62 @@ class VesselMovementApiController extends Controller
             ),
             $filename,
         );
+    }
+
+    public function exportSingle(VesselMovement $vesselMovement)
+    {
+        $this->authorize('view', $vesselMovement);
+        $this->authorize('export', VesselMovement::class);
+
+        $filename = 'manifest-'.Str::slug((string) ($vesselMovement->reference_number ?? $vesselMovement->id)).'.xlsx';
+
+        return Excel::download(
+            new VesselMovementExport(
+                VesselMovement::query()->whereKey($vesselMovement->getKey()),
+                'Manifest PKK: '.($vesselMovement->reference_number ?? '-').' • SPB: '.($vesselMovement->spb_number ?? '-'),
+                request()->user()?->name ?? 'SIMKPL Mobile',
+            ),
+            $filename,
+        );
+    }
+
+    public function quickStatus(
+        QuickUpdateVesselMovementStatusRequest $request,
+        VesselMovement $vesselMovement,
+    ): JsonResponse {
+        $requestedAction = (string) ($request->validated('action') ?? 'auto');
+        $resolvedAction = VoyageTelemetry::nextQuickAction($vesselMovement);
+
+        if ($resolvedAction === null) {
+            throw ValidationException::withMessages([
+                'action' => 'Pergerakan ini tidak memiliki langkah quick-status berikutnya.',
+            ]);
+        }
+
+        if ($requestedAction !== 'auto' && $requestedAction !== $resolvedAction) {
+            throw ValidationException::withMessages([
+                'action' => 'Aksi quick-status tidak sesuai dengan tahapan pergerakan saat ini.',
+            ]);
+        }
+
+        match ($resolvedAction) {
+            'approve' => $this->authorize('approve', $vesselMovement),
+            default => $this->authorize('update', $vesselMovement),
+        };
+
+        $movement = $this->movements->quickStatus($vesselMovement, $request->user(), $requestedAction);
+
+        $message = match ($resolvedAction) {
+            'approve' => 'SPB berhasil diterbitkan dan kapal masuk fase anchorage.',
+            'mark_arrived' => 'ATA berhasil dicatat. Kapal menuju dermaga.',
+            'mark_berthed' => 'ATB berhasil dicatat. Kapal sandar dan siap berlayar.',
+            'mark_departed' => 'ATD berhasil dicatat. Pergerakan kapal telah selesai.',
+        };
+
+        return $this->success([
+            'movement' => (new VesselMovementResource($this->loadMovement($movement)))->resolve(),
+            'applied_action' => $resolvedAction,
+        ], $message);
     }
 
     private function loadMovement(VesselMovement $movement): VesselMovement

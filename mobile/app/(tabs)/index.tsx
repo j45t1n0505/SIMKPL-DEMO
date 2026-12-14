@@ -1,3 +1,13 @@
+import { useCallback, type ReactNode } from 'react';
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native';
+import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   Anchor,
   ArrowRight,
@@ -6,329 +16,471 @@ import {
   Container,
   FileText,
   Navigation,
+  Radio,
   Ship,
   Users,
   Waves,
 } from 'lucide-react-native';
-import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
-import {
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { LiveTrafficCard } from '@/components/dashboard/LiveTrafficCard';
-import { StatCard } from '@/components/dashboard/StatCard';
+import {
+  InteractiveBerthRadar,
+  ManifestSkeleton,
+  RollingNumber,
+  SonarBeacon,
+  SwipeableManifestCard,
+} from '@/components/motion';
 import { TrafficChart } from '@/components/dashboard/TrafficChart';
-import { Button } from '@/components/ui/Button';
-import { RoleBadge } from '@/components/ui/RoleBadge';
-import { EmptyState, ErrorState, InlineLoader } from '@/components/ui/StateViews';
-import { SectionCard } from '@/components/ui/SectionCard';
+import { EmptyState, ErrorState } from '@/components/ui/StateViews';
 import { useAuth } from '@/context/AuthContext';
-import { useDashboardQuery } from '@/hooks/useMaritimeQueries';
+import { useManifestActions } from '@/hooks/useManifestActions';
+import { useV2OverviewQuery } from '@/hooks/useMaritimeQueries';
+import { useQuickStatusAction } from '@/hooks/useQuickStatusAction';
 import { useNow } from '@/hooks/useNow';
 import {
   formatDateLong,
   formatDateTime,
   formatNumber,
-  formatTonnage,
   getGreeting,
 } from '@/lib/format';
+import { MARITIME, voyagePhaseMeta } from '@/lib/vtsVisuals';
+import type { VesselMovement } from '@/types/maritime';
 
-function SkeletonBlock({ height }: { height: number }) {
+interface TelemetryTileProps {
+  label: string;
+  value: number;
+  suffix?: string;
+  precision?: number;
+  hint: string;
+  color: string;
+  icon: ReactNode;
+}
+
+function TelemetryTile({
+  label,
+  value,
+  suffix,
+  precision = 0,
+  hint,
+  color,
+  icon,
+}: TelemetryTileProps) {
   return (
     <View
-      className="rounded-3xl border border-white/[0.04] bg-white/[0.035]"
-      style={{ height }}
-    />
+      className="flex-1 overflow-hidden rounded-2xl border border-white/[0.07] p-3.5"
+      style={{ backgroundColor: 'rgba(11, 20, 38, 0.92)' }}
+    >
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: -26,
+          right: -22,
+          width: 66,
+          height: 66,
+          borderRadius: 33,
+          backgroundColor: `${color}12`,
+        }}
+      />
+      <View className="flex-row items-center justify-between">
+        <Text className="text-[9px] font-semibold uppercase tracking-wider text-steel">
+          {label}
+        </Text>
+        {icon}
+      </View>
+      <RollingNumber
+        value={value}
+        precision={precision}
+        suffix={suffix}
+        style={{
+          color,
+          fontSize: 24,
+          fontWeight: '700',
+          lineHeight: 30,
+          marginTop: 5,
+        }}
+      />
+      <Text className="mt-0.5 text-[9px] leading-3 text-mist" numberOfLines={2}>
+        {hint}
+      </Text>
+    </View>
   );
 }
 
-function DashboardSkeleton() {
+function RadarSkeleton() {
   return (
-    <View className="mt-5 gap-3">
-      <SkeletonBlock height={168} />
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <SkeletonBlock height={118} />
-        </View>
-        <View className="flex-1">
-          <SkeletonBlock height={118} />
-        </View>
+    <View className="mt-4 gap-3">
+      <View
+        style={{ height: 330 }}
+        className="items-center justify-center rounded-3xl border border-radar/10 bg-hull/70"
+      >
+        <SonarBeacon size={8} color={MARITIME.radar} />
+        <Text className="mt-3 text-[10px] uppercase tracking-widest text-steel">
+          Memindai dermaga...
+        </Text>
       </View>
       <View className="flex-row gap-3">
-        <View className="flex-1">
-          <SkeletonBlock height={118} />
-        </View>
-        <View className="flex-1">
-          <SkeletonBlock height={118} />
-        </View>
+        <ManifestSkeleton count={1} compact />
+        <ManifestSkeleton count={1} compact />
       </View>
-      <SkeletonBlock height={210} />
-      <SkeletonBlock height={180} />
     </View>
+  );
+}
+
+function RecentRow({ movement }: { movement: VesselMovement }) {
+  const phase = voyagePhaseMeta(movement.voyage_phase);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push(`/movement/${movement.id}`)}
+      className="flex-row items-center gap-3 border-b border-white/[0.05] py-2.5 last:border-b-0"
+      style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1 })}
+    >
+      <View
+        className="h-8 w-8 items-center justify-center rounded-xl border"
+        style={{ borderColor: `${phase.color}44`, backgroundColor: `${phase.color}14` }}
+      >
+        <Ship size={14} color={phase.color} />
+      </View>
+      <View className="flex-1">
+        <Text className="text-[11px] font-semibold text-slate-200" numberOfLines={1}>
+          {movement.vessel?.name ?? 'Kapal tanpa nama'}
+        </Text>
+        <Text className="text-[9px] text-steel" numberOfLines={1} style={{ fontVariant: ['tabular-nums'] }}>
+          {movement.reference_number ?? `PKK #${movement.id}`} · {movement.route_label}
+        </Text>
+      </View>
+      <View className="items-end">
+        <Text className="text-[9px] font-semibold" style={{ color: phase.color }}>
+          {phase.label}
+        </Text>
+        <Text className="text-[8px] text-steel" style={{ fontVariant: ['tabular-nums'] }}>
+          {formatDateTime(movement.updated_at)}
+        </Text>
+      </View>
+      <ChevronRight size={13} color="#4C6584" />
+    </Pressable>
   );
 }
 
 export default function DashboardScreen() {
   const { user, capabilities } = useAuth();
   const now = useNow(60_000);
-  const dashboard = useDashboardQuery();
+  const overview = useV2OverviewQuery();
+  const quickStatus = useQuickStatusAction();
+  const { copyIdentity, exportManifest, exportingId } = useManifestActions();
 
-  const data = dashboard.data;
+  const data = overview.data;
   const stats = data?.stats;
-  const liveTraffic = data?.live_traffic ?? [];
+  const activeVessels = data?.active_vessels ?? [];
+  const recent = data?.recent_movements ?? [];
+  const roleLabel = capabilities.is_admin
+    ? 'SUPER ADMIN'
+    : capabilities.is_officer
+      ? 'PORT OFFICER'
+      : 'READ ONLY';
+
+  const runQuickStatus = useCallback(
+    (movement: VesselMovement) => {
+      if (quickStatus.isPending || !movement.quick_action) {
+        return;
+      }
+
+      quickStatus.mutate({ movement });
+    },
+    [quickStatus],
+  );
 
   return (
-    <SafeAreaView className="flex-1 bg-navy-950" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-abyss" edges={['top']}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          top: -80,
+          right: -60,
+          width: 230,
+          height: 230,
+          borderRadius: 115,
+          backgroundColor: 'rgba(0, 229, 255, 0.045)',
+        }}
+      />
+
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 36 }}
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 14,
+          paddingBottom: 40,
+        }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={dashboard.isRefetching && !dashboard.isLoading}
+            refreshing={overview.isRefetching && !overview.isLoading}
             onRefresh={() => {
-              void dashboard.refetch();
+              void overview.refetch();
             }}
-            tintColor="#22D3EE"
-            colors={['#22D3EE']}
-            progressBackgroundColor="#0E1728"
+            tintColor={MARITIME.radar}
+            colors={[MARITIME.radar]}
+            progressBackgroundColor="#07101F"
           />
         }
       >
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1">
-            <Text className="text-[10px] font-semibold uppercase tracking-widest text-cyan-300/80">
-              {getGreeting(now)} · {formatDateLong(now.toISOString())}
-            </Text>
+            <View className="flex-row items-center gap-2">
+              <SonarBeacon size={5} color={MARITIME.spb} />
+              <Text className="text-[9px] font-bold uppercase tracking-[2.5px] text-radar-soft/80">
+                VTS Control · v2.0.0
+              </Text>
+            </View>
             <Text className="mt-1 text-2xl font-bold text-white" numberOfLines={1}>
               {user?.name ?? 'Petugas SIMKPL'}
             </Text>
-            <Text className="mt-0.5 text-xs text-slate-500" numberOfLines={1}>
-              {user?.job_title ?? 'Maritime Control Tower'}
+            <Text className="mt-0.5 text-[11px] text-mist" numberOfLines={1}>
+              {getGreeting(now)} · {formatDateLong(now.toISOString())}
             </Text>
           </View>
 
           <Pressable
             onPress={() => router.push('/profile')}
-            className="h-12 w-12 items-center justify-center rounded-2xl border border-cyan-400/25 bg-cyan-500/10"
+            accessibilityLabel="Buka profil"
+            className="h-12 w-12 items-center justify-center rounded-2xl border border-radar/25 bg-radar/10"
           >
-            <Text className="text-sm font-bold tracking-wide text-cyan-200">
+            <Text
+              className="text-sm font-bold tracking-wide text-radar-soft"
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
               {user?.initials ?? 'SK'}
             </Text>
           </Pressable>
         </View>
 
         <View className="mt-3 flex-row items-center justify-between">
-          <RoleBadge capabilities={capabilities} />
+          <View className="flex-row items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1">
+            <View className="h-1.5 w-1.5 rounded-full bg-radar" />
+            <Text className="text-[8px] font-bold uppercase tracking-widest text-slate-300">
+              {roleLabel}
+            </Text>
+          </View>
+
           <View className="flex-row items-center gap-1.5">
-            <View className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            <Text className="text-[9px] font-medium uppercase tracking-wider text-slate-500">
-              API Connected
+            <Radio size={11} color={MARITIME.spb} />
+            <Text className="text-[8px] uppercase tracking-widest text-steel">
+              {data?.port?.name ?? 'Semua Pelabuhan'} · live
             </Text>
           </View>
         </View>
 
-        {dashboard.isLoading ? (
-          <DashboardSkeleton />
-        ) : dashboard.isError ? (
+        {overview.isLoading ? (
+          <RadarSkeleton />
+        ) : overview.isError ? (
           <View className="mt-6">
             <ErrorState
               compact
-              message="Statistik dashboard gagal dimuat. Periksa koneksi ke server SIMKPL."
+              message="Overview VTS gagal dimuat. Periksa koneksi ke server SIMKPL."
               onRetry={() => {
-                void dashboard.refetch();
+                void overview.refetch();
               }}
             />
           </View>
         ) : stats ? (
           <>
             <LinearGradient
-              colors={['#0E7490', '#155E75', '#1B3A5C']}
+              colors={['#071A2C', '#0A1424', '#07101F']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={{ borderRadius: 28, marginTop: 20, padding: 20 }}
+              style={{
+                marginTop: 16,
+                borderRadius: 28,
+                borderWidth: 1,
+                borderColor: 'rgba(0, 229, 255, 0.18)',
+                padding: 16,
+              }}
             >
-              <View className="flex-row items-start justify-between">
-                <View className="flex-1">
-                  <Text className="text-[10px] font-bold uppercase tracking-[3px] text-cyan-100/80">
-                    Live Traffic
-                  </Text>
-                  <Text className="mt-1 text-4xl font-bold text-white">
-                    {formatNumber(stats.total_ships_berthed)}
-                  </Text>
-                  <Text className="mt-0.5 text-xs text-cyan-50/70">
-                    kapal sedang sandar di dermaga
-                  </Text>
-                </View>
+              <InteractiveBerthRadar
+                berths={data?.berths ?? []}
+                occupancyRate={stats.occupancy_rate}
+                onOpenMovement={(id) => router.push(`/movement/${id}`)}
+              />
 
-                <View className="h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10">
-                  <Anchor size={26} color="#FFFFFF" />
-                </View>
-              </View>
-
-              <View className="mt-4 flex-row flex-wrap gap-2">
-                <View className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1">
-                  <Text className="text-[9px] font-medium text-white/85">
-                    {formatNumber(stats.active_berths)} dermaga aktif
+              <View className="mt-3 flex-row flex-wrap gap-2">
+                <View className="rounded-full border border-radar/20 bg-radar/[0.07] px-2.5 py-1">
+                  <Text className="text-[9px] font-medium text-radar-soft">
+                    {stats.total_berths} dermaga · {stats.active_berths} aktif
                   </Text>
                 </View>
-                <View className="rounded-full border border-white/15 bg-white/10 px-2.5 py-1">
-                  <Text className="text-[9px] font-medium text-white/85">
-                    {formatNumber(stats.total_vessels)} kapal terdaftar
+                <View className="rounded-full border border-spb/20 bg-spb/[0.07] px-2.5 py-1">
+                  <Text className="text-[9px] font-medium text-spb-soft">
+                    {stats.ready_departure} siap berangkat
                   </Text>
                 </View>
-                <View className="rounded-full border border-amber-200/25 bg-amber-300/15 px-2.5 py-1">
-                  <Text className="text-[9px] font-medium text-amber-50">
-                    {formatNumber(stats.pending_spb)} SPB menunggu
+                <View className="rounded-full border border-harbor/20 bg-harbor/[0.07] px-2.5 py-1">
+                  <Text className="text-[9px] font-medium text-harbor-soft">
+                    {stats.pending_spb} SPB menunggu
                   </Text>
                 </View>
               </View>
             </LinearGradient>
 
             <View className="mt-3 flex-row gap-3">
-              <StatCard
+              <TelemetryTile
+                label="Sandar"
+                value={stats.total_ships_berthed}
+                hint={`${formatNumber(stats.occupancy_rate, 1)}% okupansi dermaga`}
+                color={MARITIME.radar}
+                icon={<Anchor size={14} color={MARITIME.radar} />}
+              />
+              <TelemetryTile
                 label="ETA Hari Ini"
-                value={formatNumber(stats.eta_today)}
+                value={stats.eta_today}
                 hint="Kedatangan terjadwal"
-                tone="cyan"
-                delay={40}
-                icon={<CalendarClock size={16} color="#67E8F9" />}
+                color={MARITIME.harbor}
+                icon={<CalendarClock size={14} color={MARITIME.harbor} />}
               />
-              <StatCard
+            </View>
+
+            <View className="mt-3 flex-row gap-3">
+              <TelemetryTile
                 label="ETD Hari Ini"
-                value={formatNumber(stats.etd_today)}
+                value={stats.etd_today}
                 hint="Keberangkatan terjadwal"
-                tone="violet"
-                delay={80}
-                icon={<Navigation size={16} color="#C4B5FD" />}
+                color={MARITIME.spb}
+                icon={<Navigation size={14} color={MARITIME.spb} />}
               />
-            </View>
-
-            <View className="mt-3 flex-row gap-3">
-              <StatCard
+              <TelemetryTile
                 label="Tonase Bulan Ini"
-                value={formatTonnage(stats.total_tonnage_month)}
+                value={stats.total_tonnage_month}
                 hint="Akumulasi muatan kargo"
-                tone="amber"
-                delay={120}
-                icon={<Container size={16} color="#FCD34D" />}
+                color={MARITIME.harbor}
+                icon={<Container size={14} color={MARITIME.harbor} />}
               />
-              <StatCard
-                label="Menunggu SPB"
-                value={formatNumber(stats.pending_spb)}
-                hint={`${formatNumber(stats.documents_expiring_30_days)} dokumen segera berakhir`}
-                tone="rose"
-                delay={160}
-                icon={<FileText size={16} color="#FDA4AF" />}
-              />
-            </View>
-
-            <View className="mt-3">
-              <SectionCard
-                title="Tren 7 Hari"
-                subtitle="Kedatangan dan keberangkatan kapal"
-                icon={<Waves size={17} color="#22D3EE" />}
-              >
-                <TrafficChart days={data?.traffic_chart ?? []} />
-              </SectionCard>
             </View>
 
             <View className="mt-3 flex-row gap-3">
+              <View className="flex-1 flex-row items-center gap-2.5 rounded-2xl border border-white/[0.06] bg-hull/80 px-3 py-3">
+                <View className="h-8 w-8 items-center justify-center rounded-xl border border-spb/20 bg-spb/10">
+                  <FileText size={14} color={MARITIME.spb} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[9px] uppercase tracking-wider text-steel">
+                    Dokumen 30 hari
+                  </Text>
+                  <Text className="text-sm font-bold text-slate-100" style={{ fontVariant: ['tabular-nums'] }}>
+                    {formatNumber(stats.documents_expiring_30_days)} segera berakhir
+                  </Text>
+                </View>
+              </View>
+
+              <View className="flex-1 flex-row items-center gap-2.5 rounded-2xl border border-white/[0.06] bg-hull/80 px-3 py-3">
+                <View className="h-8 w-8 items-center justify-center rounded-xl border border-radar/20 bg-radar/10">
+                  <Users size={14} color={MARITIME.radar} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[9px] uppercase tracking-wider text-steel">
+                    Armada aktif
+                  </Text>
+                  <Text className="text-sm font-bold text-slate-100" style={{ fontVariant: ['tabular-nums'] }}>
+                    {formatNumber(stats.total_vessels)} kapal
+                  </Text>
+                </View>
+              </View>
+            </View>
+
+            <View className="mt-3 rounded-3xl border border-white/[0.07] bg-hull/80 p-4">
+              <View className="mb-1 flex-row items-center justify-between">
+                <View className="flex-row items-center gap-2">
+                  <Waves size={15} color={MARITIME.radar} />
+                  <Text className="text-sm font-semibold text-white">Tren 7 Hari</Text>
+                </View>
+                <Text className="text-[9px] uppercase tracking-widest text-steel">
+                  Kedatangan / keberangkatan
+                </Text>
+              </View>
+              <TrafficChart days={data?.traffic_chart ?? []} />
+            </View>
+
+            <View className="mt-4 flex-row items-center justify-between">
+              <View>
+                <Text className="text-[10px] font-bold uppercase tracking-[2px] text-radar-soft/80">
+                  Armada di Pelabuhan
+                </Text>
+                <Text className="mt-0.5 text-[10px] text-steel">
+                  {activeVessels.length} pergerakan aktif · geser untuk aksi cepat
+                </Text>
+              </View>
               <Pressable
                 onPress={() => router.push('/movements')}
-                className="flex-1 flex-row items-center gap-3 rounded-3xl border border-white/[0.07] bg-navy-850/90 p-4"
-                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+                className="flex-row items-center gap-1"
+                accessibilityRole="button"
               >
-                <View className="h-10 w-10 items-center justify-center rounded-2xl border border-cyan-400/20 bg-cyan-500/10">
-                  <Ship size={19} color="#22D3EE" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-slate-100">Pergerakan</Text>
-                  <Text className="text-[10px] text-slate-500">Cari, filter, export</Text>
-                </View>
-                <ChevronRight size={16} color="#475569" />
-              </Pressable>
-
-              <Pressable
-                onPress={() => router.push('/vessels')}
-                className="flex-1 flex-row items-center gap-3 rounded-3xl border border-white/[0.07] bg-navy-850/90 p-4"
-                style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
-              >
-                <View className="h-10 w-10 items-center justify-center rounded-2xl border border-violet-400/20 bg-violet-500/10">
-                  <Users size={19} color="#C4B5FD" />
-                </View>
-                <View className="flex-1">
-                  <Text className="text-sm font-semibold text-slate-100">Data Maritim</Text>
-                  <Text className="text-[10px] text-slate-500">Kapal & pelabuhan</Text>
-                </View>
-                <ChevronRight size={16} color="#475569" />
+                <Text className="text-[10px] font-semibold uppercase tracking-wide text-radar">
+                  Semua
+                </Text>
+                <ArrowRight size={12} color={MARITIME.radar} />
               </Pressable>
             </View>
 
-            <View className="mt-3">
-              <SectionCard
-                title="Live Traffic Board"
-                subtitle={`${liveTraffic.length} kapal tercatat sedang sandar`}
-                icon={<Anchor size={17} color="#34D399" />}
-                action={
-                  <Pressable
-                    onPress={() => router.push('/movements')}
-                    className="flex-row items-center gap-1"
-                  >
-                    <Text className="text-[10px] font-semibold uppercase tracking-wide text-cyan-300">
-                      Semua
-                    </Text>
-                    <ArrowRight size={12} color="#22D3EE" />
-                  </Pressable>
-                }
-              >
-                {liveTraffic.length === 0 ? (
-                  <EmptyState
+            <View className="mt-2.5">
+              {activeVessels.length === 0 ? (
+                <EmptyState
+                  compact
+                  icon={<Anchor size={22} color="#4C6584" />}
+                  title="Tidak ada kapal aktif"
+                  message="Belum ada pergerakan berstatus disetujui yang berada di pelabuhan."
+                />
+              ) : (
+                activeVessels.slice(0, 6).map((movement) => (
+                  <SwipeableManifestCard
+                    key={movement.id}
+                    movement={movement}
                     compact
-                    icon={<Anchor size={22} color="#64748B" />}
-                    title="Tidak ada kapal sandar"
-                    message="Belum ada pergerakan berstatus disetujui yang sedang berada di dermaga."
+                    onPress={() => router.push(`/movement/${movement.id}`)}
+                    onQuickStatus={runQuickStatus}
+                    onCopyIdentity={copyIdentity}
+                    onExport={exportManifest}
+                    quickStatusLoading={
+                      quickStatus.isPending && quickStatus.variables?.movement.id === movement.id
+                    }
+                    exporting={exportingId === movement.id}
                   />
-                ) : (
-                  <>
-                    {liveTraffic.slice(0, 6).map((movement) => (
-                      <LiveTrafficCard
-                        key={movement.id}
-                        movement={movement}
-                        onPress={() => router.push(`/movement/${movement.id}`)}
-                      />
-                    ))}
-
-                    {liveTraffic.length > 6 ? (
-                      <Button
-                        title={`Lihat ${liveTraffic.length - 6} kapal lainnya`}
-                        variant="ghost"
-                        size="sm"
-                        onPress={() => router.push('/movements')}
-                      />
-                    ) : null}
-                  </>
-                )}
-              </SectionCard>
+                ))
+              )}
             </View>
+
+            {recent.length > 0 ? (
+              <View className="mt-2 rounded-3xl border border-white/[0.07] bg-hull/80 p-4">
+                <View className="mb-1 flex-row items-center justify-between">
+                  <Text className="text-sm font-semibold text-white">Aktivitas Terakhir</Text>
+                  <View className="flex-row items-center gap-1">
+                    <SonarBeacon size={4} color={MARITIME.spb} />
+                    <Text className="text-[8px] uppercase tracking-widest text-steel">
+                      real-time
+                    </Text>
+                  </View>
+                </View>
+                {recent.map((movement) => (
+                  <RecentRow key={movement.id} movement={movement} />
+                ))}
+              </View>
+            ) : null}
 
             <View className="mt-4 items-center gap-1">
-              <Text className="text-[10px] text-slate-600">
-                Terakhir diperbarui {formatDateTime(stats.generated_at)}
+              <Text className="text-[9px] text-steel" style={{ fontVariant: ['tabular-nums'] }}>
+                Diperbarui {formatDateTime(stats.generated_at)}
               </Text>
-              <Text className="text-[9px] uppercase tracking-widest text-slate-700">
-                Tarik ke bawah untuk menyegarkan data
+              <Text className="text-[8px] uppercase tracking-[2px] text-steel/60">
+                SIMKPL Maritime v2.0.0 · VTS Control
               </Text>
             </View>
           </>
         ) : (
-          <InlineLoader />
+          <EmptyState
+            compact
+            title="Data VTS belum tersedia"
+            message="Server tidak mengembalikan statistik overview."
+          />
         )}
       </ScrollView>
     </SafeAreaView>

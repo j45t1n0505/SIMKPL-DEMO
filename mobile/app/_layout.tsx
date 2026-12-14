@@ -33,7 +33,7 @@ function RootNavigator() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: '#060B16' },
+        contentStyle: { backgroundColor: '#040914' },
         animation: 'fade',
       }}
     >
@@ -58,7 +58,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <FeedbackProvider>
             <AuthProvider>
-              <StatusBar style="light" backgroundColor="#060B16" />
+              <StatusBar style="light" backgroundColor="#040914" />
               <RootNavigator />
             </AuthProvider>
           </FeedbackProvider>

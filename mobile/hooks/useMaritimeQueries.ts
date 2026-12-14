@@ -7,6 +7,7 @@ import type { MovementListParams } from '@/types/maritime';
 
 export const queryKeys = {
   dashboard: ['dashboard', 'stats'] as const,
+  dashboardV2: ['dashboard', 'v2-overview'] as const,
   masterData: ['master-data'] as const,
   movements: ['movements'] as const,
   movement: ['movement'] as const,
@@ -16,6 +17,16 @@ export function useDashboardQuery() {
   return useQuery({
     queryKey: queryKeys.dashboard,
     queryFn: () => dashboardService.getStats(),
+  });
+}
+
+export function useV2OverviewQuery(portId?: number | null) {
+  return useQuery({
+    queryKey: [...queryKeys.dashboardV2, portId ?? null],
+    queryFn: () => dashboardService.getV2Overview(portId),
+    staleTime: 20_000,
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
   });
 }
 
@@ -56,6 +67,7 @@ export async function invalidateMovementData(client: QueryClient): Promise<void>
     client.invalidateQueries({ queryKey: queryKeys.movements }),
     client.invalidateQueries({ queryKey: queryKeys.movement }),
     client.invalidateQueries({ queryKey: queryKeys.dashboard }),
+    client.invalidateQueries({ queryKey: queryKeys.dashboardV2 }),
     client.invalidateQueries({ queryKey: queryKeys.masterData }),
   ]);
 }

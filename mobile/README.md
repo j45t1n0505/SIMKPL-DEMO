@@ -1,5 +1,7 @@
 # SIMKPL Maritime — Aplikasi Mobile
 
+**v2.0.0 · VTS Control** — Maritime Radar & Vessel Traffic command center.
+
 Aplikasi React Native (Expo) untuk **SIMKPL — Sistem Informasi Manajemen Kapal dan Pelabuhan**. Aplikasi ini menjadi command center mobile bagi Super Admin, Port Officer, dan pengguna portal read-only untuk memantau lalu lintas kapal, mengelola PKK/SPB, melihat master data maritim, dan mengunduh laporan Excel serta dokumen kapal.
 
 > Proyek ini berdiri sendiri di luar repositori Laravel SIMKPL dan hanya bergantung pada REST API v1 yang disediakan backend.
@@ -17,21 +19,21 @@ Aplikasi React Native (Expo) untuk **SIMKPL — Sistem Informasi Manajemen Kapal
 
 | Layar | Kemampuan |
 |---|---|
-| Login | Email/username + password, akun demo, uji koneksi, ganti URL API, sesi tersimpan aman. |
-| Dashboard | Statistik live, tren 7 hari (SVG), live traffic board, pull-to-refresh, badge peran. |
-| Pergerakan | Pencarian debounce, chip lalu lintas, filter lanjutan, sort, infinite scroll, export Excel, FAB PKK baru. |
-| Detail Pergerakan | Hero status, timeline ETA/ATA/ATB/ETD/ATD, rute, muatan, dokumen unduhan, aksi status, salin nomor. |
+| Login | Email/username + password, akun demo, uji koneksi, ganti URL API, sesi tersimpan aman, badge **v2.0.0 VTS Control**. |
+| Dashboard | Radar dermaga interaktif (sweep berputar, slot tap + haptic, kartu detail pegas, occupancy LOA vs dermaga), rolling-number telemetry, tren 7 hari, armada aktif dengan kartu manifest geser, aktivitas terakhir. |
+| Pergerakan | Pencarian debounce, pill filter geser (`Semua`, `Jadwal Masuk`, `Sedang Sandar`, `Siap SPB`, `Berangkat`), glass bottom sheet filter, infinite scroll, skeleton manifest, export Excel, FAB `+ Tambah PKK`, swipe kiri (salin PKK / manifest) dan swipe kanan (aksi status cepat). |
+| Detail Pergerakan | Header parallaks + sticky `BlurView`, rute kapal animasi, timeline ETA→ATA→ATB→ETD→ATD yang menggambar sendiri, rute, muatan, dokumen unduhan, aksi status, aksi cepat, salin nomor. |
 | Form PKK | Form multi-langkah 3 tahap untuk create/edit, validasi klien + server, pemilihan kapal/pelabuhan/dermaga. |
 | Data Maritim | Tab kapal, dermaga, pelabuhan, agen; pencarian, ekspansi detail kapal, status ketersediaan dermaga. |
-| Profil | Informasi akun, matriks hak akses, permission, ganti server, segarkan sesi, logout. |
+| Profil | Informasi akun, matriks hak akses, permission, ganti server, segarkan sesi, logout, versi `v2.0.0 VTS Control`. |
 
 ### Perilaku per Peran
 
 | Peran | UI Mobile | API |
 |---|---|---|
-| Super Admin | CRUD penuh, approval SPB, tombol hapus PKK, export, unduh dokumen. | Semua aksi diizinkan sesuai policy. |
-| Port Officer | Buat/ubah PKK, ajukan/approve/reject/complete/cancel, export, unduh dokumen. Tombol hapus **tidak** ditampilkan. | Delete ditolak `403`; mutasi lain sesuai policy. |
-| User | Read-only: daftar, detail, master data, export, unduh dokumen. FAB dan aksi mutasi tidak tampil. | Seluruh mutasi ditolak `403`. |
+| Super Admin | CRUD penuh, swipe kanan untuk aksi status cepat (approve/issue SPB, ATA, ATB, ATD), approval SPB, tombol hapus PKK, export, unduh dokumen. | Semua aksi diizinkan sesuai policy. |
+| Port Officer | Buat/ubah PKK, ajukan/approve/reject/complete/cancel, swipe kanan aksi status cepat, export, unduh dokumen. Tombol hapus **tidak** ditampilkan. | Delete ditolak `403`; mutasi lain sesuai policy. |
+| User | Read-only: daftar, filter, visualisasi, detail, timeline, master data, export `.xlsx`, unduh dokumen. FAB, swipe kanan, dan aksi mutasi tidak tampil. | Seluruh mutasi ditolak `403`. |
 
 > API selalu menjadi otoritas akhir. Menyembunyikan tombol bukan pengganti pemeriksaan policy di server.
 
@@ -48,6 +50,9 @@ simkpl-mobile/
 │   └── +not-found.tsx
 ├── components/
 │   ├── dashboard/               # StatCard, TrafficChart, LiveTrafficCard
+│   ├── motion/                  # SonarBeacon, InteractiveBerthRadar, AnimatedRouteProgress,
+│   │                            # SwipeableManifestCard, RollingNumber, ManifestSkeleton,
+│   │                            # GlassBottomSheet, SlidingFilterPill, VoyageTimeline
 │   ├── movements/               # MovementCard, FilterSheet, TrafficChips
 │   └── ui/                      # Button, TextField, BottomSheet, SelectField, dll.
 ├── context/                     # AuthContext, FeedbackContext
@@ -429,7 +434,7 @@ Dengan `appVersionSource: "local"`, nilai `expo.version`, `expo.ios.buildNumber`
 ```json
 {
   "expo": {
-    "version": "1.0.0",
+    "version": "2.0.0",
     "ios": { "buildNumber": "2" },
     "android": { "versionCode": 2 }
   }
@@ -485,3 +490,15 @@ Profil `production` menggunakan `autoIncrement: true`, sehingga EAS dapat menaik
 ## Dokumentasi API
 
 Referensi endpoint lengkap, payload, filter, dan contoh `curl` tersedia pada `docs/API.md` di repositori Laravel SIMKPL.
+
+### Endpoint v2 yang Dipakai Aplikasi
+
+| Metode | Endpoint | Akses | Keterangan |
+|---|---|---|---|
+| `GET` | `/api/v1/dashboard/v2-overview` | Semua peran | Statistik VTS, radar dermaga, tren 7 hari, armada aktif, pergerakan terbaru. |
+| `GET` | `/api/v1/vessel-movements` | Semua peran | Daftar manifest dengan `search`, `traffic`, `port_id`, `berth_id`, `vessel_type`, rentang tanggal, sort, dan paginasi. |
+| `PATCH` | `/api/v1/vessel-movements/{id}/quick-status` | Admin, Port Officer | Aksi cepat `approve`/terbit SPB, `mark_arrived` (ATA), `mark_berthed` (ATB), `mark_departed` (ATD + selesai). |
+| `GET` | `/api/v1/vessel-movements/export/excel` | Admin, Port Officer, User | Export `.xlsx` daftar manifest sesuai filter aktif. |
+| `GET` | `/api/v1/vessel-movements/{id}/export/excel` | Admin, Port Officer, User | Export manifest tunggal (swipe kiri kartu). |
+
+Respons `quick-status` mengembalikan pergerakan terbaru beserta `quick_action` berikutnya, sehingga UI dapat langsung memperbarui kartu tanpa refetch penuh.

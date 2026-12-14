@@ -239,6 +239,56 @@ Mengembalikan statistik ringkas, grafik 7 hari, dan daftar kapal yang sedang san
 
 `live_traffic` memakai struktur item yang sama dengan daftar pergerakan.
 
+### `GET /dashboard/v2-overview`
+
+Command center VTS untuk aplikasi mobile v2. Mendukung parameter opsional `port_id` untuk membatasi radar ke satu pelabuhan.
+
+```json
+{
+  "success": true,
+  "message": "Overview VTS berhasil dimuat.",
+  "data": {
+    "stats": {
+      "total_ships_berthed": 4,
+      "occupancy_rate": 33.3,
+      "occupied_berths": 4,
+      "available_berths": 7,
+      "maintenance_berths": 1,
+      "total_berths": 12,
+      "active_berths": 11,
+      "eta_today": 3,
+      "etd_today": 2,
+      "pending_spb": 6,
+      "ready_departure": 2,
+      "total_tonnage_month": 128450.75,
+      "tonnage_unit": "ton",
+      "total_vessels": 15,
+      "documents_expiring_30_days": 7,
+      "generated_at": "2026-12-14T08:00:00+07:00",
+      "timezone": "Asia/Jakarta"
+    },
+    "port": null,
+    "berths": [],
+    "traffic_chart": [],
+    "active_vessels": [],
+    "recent_movements": [],
+    "capabilities": {
+      "is_admin": false,
+      "is_officer": true,
+      "is_read_only": false,
+      "can_create_movements": true,
+      "can_update_movements": true,
+      "can_delete_movements": false,
+      "can_approve": true,
+      "can_export": true,
+      "can_download_documents": true
+    }
+  }
+}
+```
+
+Setiap item `berths` memakai `BerthRadarResource` dan memuat `availability_status` (`available`, `occupied`, `maintenance`), `occupancy_percent`, `is_over_capacity`, `vessel`, serta `movement` ringkas (termasuk `voyage_phase`, `voyage_progress`, `route_label`, dan `berth_minutes`) bila dermaga terisi.
+
 ## Master Data
 
 ### `GET /master-data`
@@ -488,6 +538,35 @@ curl -X PATCH http://127.0.0.1:8000/api/v1/vessel-movements/12/status \
 
 Respons berisi `data.movement` terbaru beserta pesan yang sesuai.
 
+### `PATCH /vessel-movements/{id}/quick-status`
+
+Aksi status cepat untuk kartu manifest (swipe kanan) dan tombol aksi pada layar detail. Hanya **Super Admin** dan **Port Officer**; pengguna portal menerima `403`.
+
+**Body**
+
+| Field | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `action` | string | Tidak | `approve`, `mark_arrived`, `mark_berthed`, `mark_departed`. Bila kosong, server memilih aksi berikutnya sesuai fase voyage. |
+
+| Aksi | Prasyarat | Efek |
+|---|---|---|
+| `approve` | `draft`/`pending` | Status `approved`, `spb_number` dan `spb_date` dibuat otomatis (bila belum ada). |
+| `mark_arrived` | `approved`, ATA kosong | Mengisi `actual_arrival_at` (ATA). |
+| `mark_berthed` | ATA terisi, ATB kosong | Mengisi `berthed_at` (ATB). |
+| `mark_departed` | ATB terisi, ATD kosong | Mengisi `actual_departure_at` (ATD) dan status `completed`. |
+
+Aksi yang melompati fase saat ini ditolak `422` pada field `action`.
+
+```bash
+curl -X PATCH http://127.0.0.1:8000/api/v1/vessel-movements/12/quick-status \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"action":"mark_berthed"}'
+```
+
+Respons memuat `data.applied_action` dan `data.movement` terbaru (relasi segar, `quick_action` berikutnya, `can.quick_status`, serta `documents`), sehingga klien dapat memperbarui kartu tanpa refetch tambahan.
+
 ## Export Excel
 
 ### `GET /vessel-movements/export/excel`
@@ -505,6 +584,16 @@ curl -L "http://127.0.0.1:8000/api/v1/vessel-movements/export/excel?status=appro
 ```
 
 Aplikasi mobile mengunduh berkas ke cache lalu membuka lembar berbagi sistem (`expo-sharing`) agar pengguna dapat menyimpan atau mengirim laporan.
+
+### `GET /vessel-movements/{id}/export/excel`
+
+Export manifest tunggal dalam format `.xlsx`, dipakai oleh aksi swipe kiri kartu ("Manifest"). Tersedia untuk seluruh peran terautentikasi (termasuk pengguna portal read-only) dan memakai struktur laporan yang sama dengan export daftar.
+
+```bash
+curl -L "http://127.0.0.1:8000/api/v1/vessel-movements/12/export/excel" \
+  -H "Authorization: Bearer $TOKEN" \
+  -o manifest-12.xlsx
+```
 
 ## Dokumen Kapal
 

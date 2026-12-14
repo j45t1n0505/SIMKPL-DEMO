@@ -7,6 +7,7 @@ use App\Enums\MovementType;
 use App\Models\User;
 use App\Models\Vessel;
 use App\Models\VesselMovement;
+use App\Support\VoyageTelemetry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -130,6 +131,126 @@ class VesselMovementService
         $movement->update(['status' => MovementStatus::Completed]);
 
         return $movement->refresh();
+    }
+
+    /**
+     * Advance a movement by exactly one operational step.
+     *
+     * The sequence is: approve (SPB issued) → ATA → ATB → ATD/completed.
+     */
+    public function quickStatus(VesselMovement $movement, User $actor, string $requestedAction = 'auto'): VesselMovement
+    {
+        return DB::transaction(function () use ($movement, $actor, $requestedAction): VesselMovement {
+            $locked = VesselMovement::query()
+                ->whereKey($movement->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $resolved = VoyageTelemetry::nextQuickAction($locked);
+
+            if ($resolved === null) {
+                throw ValidationException::withMessages([
+                    'action' => 'Pergerakan ini tidak memiliki langkah quick-status berikutnya.',
+                ]);
+            }
+
+            if ($requestedAction !== 'auto' && $requestedAction !== $resolved) {
+                throw ValidationException::withMessages([
+                    'action' => 'Aksi quick-status tidak sesuai dengan tahapan pergerakan saat ini.',
+                ]);
+            }
+
+            return match ($resolved) {
+                'approve' => $this->approve($locked, $actor),
+                'mark_arrived' => $this->markArrived($locked),
+                'mark_berthed' => $this->markBerthed($locked),
+                'mark_departed' => $this->markDeparted($locked),
+            };
+        });
+    }
+
+    public function markArrived(VesselMovement $movement): VesselMovement
+    {
+        return DB::transaction(function () use ($movement): VesselMovement {
+            $movement->refresh();
+
+            if ($movement->status !== MovementStatus::Approved) {
+                throw ValidationException::withMessages([
+                    'status' => 'ATA hanya dapat dicatat setelah SPB disetujui.',
+                ]);
+            }
+
+            if ($movement->actual_arrival_at !== null) {
+                throw ValidationException::withMessages([
+                    'status' => 'Waktu tiba aktual (ATA) sudah tercatat.',
+                ]);
+            }
+
+            $movement->update(['actual_arrival_at' => now()]);
+
+            return $movement->refresh();
+        });
+    }
+
+    public function markBerthed(VesselMovement $movement): VesselMovement
+    {
+        return DB::transaction(function () use ($movement): VesselMovement {
+            $movement->refresh();
+
+            if ($movement->status !== MovementStatus::Approved) {
+                throw ValidationException::withMessages([
+                    'status' => 'ATB hanya dapat dicatat pada pergerakan yang telah disetujui.',
+                ]);
+            }
+
+            if ($movement->actual_arrival_at === null) {
+                throw ValidationException::withMessages([
+                    'status' => 'Catat ATA terlebih dahulu sebelum mencatat ATB.',
+                ]);
+            }
+
+            if ($movement->berthed_at !== null) {
+                throw ValidationException::withMessages([
+                    'status' => 'Waktu tambat aktual (ATB) sudah tercatat.',
+                ]);
+            }
+
+            $movement->update(['berthed_at' => now()]);
+
+            return $movement->refresh();
+        });
+    }
+
+    public function markDeparted(VesselMovement $movement): VesselMovement
+    {
+        return DB::transaction(function () use ($movement): VesselMovement {
+            $movement->refresh();
+
+            if ($movement->status !== MovementStatus::Approved) {
+                throw ValidationException::withMessages([
+                    'status' => 'ATD hanya dapat dicatat pada pergerakan yang telah disetujui.',
+                ]);
+            }
+
+            if ($movement->actual_departure_at !== null) {
+                throw ValidationException::withMessages([
+                    'status' => 'Waktu berangkat aktual (ATD) sudah tercatat.',
+                ]);
+            }
+
+            if ($movement->berthed_at === null && $movement->actual_arrival_at === null) {
+                throw ValidationException::withMessages([
+                    'status' => 'Catat ATA atau ATB terlebih dahulu sebelum mencatat ATD.',
+                ]);
+            }
+
+            $movement->update([
+                'actual_departure_at' => now(),
+                'status' => MovementStatus::Completed,
+            ]);
+
+            return $movement->refresh();
+        });
     }
 
     public function cancel(VesselMovement $movement, ?string $reason = null): VesselMovement

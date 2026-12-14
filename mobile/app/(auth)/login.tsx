@@ -20,8 +20,8 @@ import {
   LockKeyhole,
   LogIn,
   Mail,
+  Radio,
   Server,
-  ShieldCheck,
   TriangleAlert,
   Users,
   Wifi,
@@ -29,6 +29,7 @@ import {
 } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SonarBeacon } from '@/components/motion';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/context/AuthContext';
@@ -141,19 +142,20 @@ export default function LoginScreen() {
     }
   };
 
-  const version = Constants.expoConfig?.version ?? '1.0.0';
+  const version = Constants.expoConfig?.version ?? '2.0.0';
 
   return (
-    <View className="flex-1 bg-navy-950">
+    <View className="flex-1 bg-abyss">
       <LinearGradient
-        colors={['#07182B', '#0B1120', '#060B16']}
+        colors={['#071A2C', '#0B1426', '#040914']}
         locations={[0, 0.55, 1]}
         style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
       />
 
-      <View className="absolute -right-24 -top-28 h-72 w-72 rounded-full border border-cyan-400/10" />
-      <View className="absolute -left-28 top-44 h-56 w-56 rounded-full border border-violet-400/10" />
-      <View className="absolute -bottom-20 right-4 h-48 w-48 rounded-full bg-cyan-500/[0.04]" />
+      <View className="absolute -right-24 -top-28 h-72 w-72 rounded-full border border-radar/10" />
+      <View className="absolute -right-10 -top-14 h-44 w-44 rounded-full border border-radar/[0.07]" />
+      <View className="absolute -left-28 top-44 h-56 w-56 rounded-full border border-spb/10" />
+      <View className="absolute -bottom-20 right-4 h-48 w-48 rounded-full bg-radar/[0.03]" />
 
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         <KeyboardAvoidingView
@@ -172,7 +174,7 @@ export default function LoginScreen() {
             showsVerticalScrollIndicator={false}
           >
             <View className="items-center gap-3">
-              <View className="rounded-[26px] border border-cyan-400/20 bg-navy-900/70 p-1.5">
+              <View className="rounded-[28px] border border-radar/25 bg-hull/70 p-1.5">
                 <Image
                   source={require('../../assets/icon.png')}
                   style={{ width: 78, height: 78, borderRadius: 22 }}
@@ -184,19 +186,29 @@ export default function LoginScreen() {
                 SIMKPL
               </Text>
 
-              <View className="flex-row items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-3 py-1.5">
-                <ShieldCheck size={13} color="#67E8F9" />
-                <Text className="text-[10px] font-bold uppercase tracking-widest text-cyan-200">
+              <View className="flex-row items-center gap-2 rounded-full border border-radar/30 bg-radar/10 px-3 py-1.5">
+                <SonarBeacon size={5} color="#00E5FF" />
+                <Text className="text-[10px] font-bold uppercase tracking-widest text-radar-soft">
                   Maritime Control Tower
                 </Text>
               </View>
 
-              <Text className="max-w-[300px] text-center text-xs leading-5 text-slate-500">
-                Sistem Informasi Manajemen Kapal & Pelabuhan. Pantau lalu lintas, SPB, dan dokumen kapal dalam satu genggaman.
+              <View className="flex-row items-center gap-1.5 rounded-full border border-spb/25 bg-spb/[0.07] px-2.5 py-1">
+                <Radio size={10} color="#6EE7B7" />
+                <Text
+                  className="text-[9px] font-semibold uppercase tracking-[2px] text-spb-soft"
+                  style={{ fontVariant: ['tabular-nums'] }}
+                >
+                  v{version} VTS Control
+                </Text>
+              </View>
+
+              <Text className="max-w-[300px] text-center text-xs leading-5 text-mist">
+                Command center lalu lintas kapal, penerbitan SPB, dan pemantauan dermaga dalam satu genggaman.
               </Text>
             </View>
 
-            <View className="mt-7 rounded-[28px] border border-white/10 bg-navy-900/90 p-5">
+            <View className="mt-7 rounded-[28px] border border-white/10 bg-hull/90 p-5">
               <View className="mb-5 gap-1">
                 <Text className="text-lg font-semibold text-white">Masuk ke Command Center</Text>
                 <Text className="text-xs leading-5 text-slate-500">
@@ -419,10 +431,10 @@ export default function LoginScreen() {
             </View>
 
             <View className="mt-6 items-center gap-1">
-              <Text className="text-[10px] font-semibold uppercase tracking-widest text-slate-600">
-                SIMKPL Maritime v{version}
+              <Text className="text-[10px] font-semibold uppercase tracking-widest text-steel">
+                SIMKPL Maritime v{version} VTS Control
               </Text>
-              <Text className="text-[10px] text-slate-700">
+              <Text className="text-[10px] text-steel/60">
                 Direktorat Jenderal Perhubungan Laut · Republik Indonesia
               </Text>
             </View>

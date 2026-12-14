@@ -9,10 +9,10 @@ interface TrafficChartProps {
   days: TrafficDay[];
 }
 
-const ARRIVAL_COLOR = '#22D3EE';
-const DEPARTURE_COLOR = '#A78BFA';
-const GRID_COLOR = 'rgba(148, 163, 184, 0.14)';
-const LABEL_COLOR = '#64748B';
+const ARRIVAL_COLOR = '#00E5FF';
+const DEPARTURE_COLOR = '#10B981';
+const GRID_COLOR = 'rgba(56, 189, 248, 0.12)';
+const LABEL_COLOR = '#4C6584';
 
 export function TrafficChart({ days }: TrafficChartProps) {
   const [width, setWidth] = useState(0);

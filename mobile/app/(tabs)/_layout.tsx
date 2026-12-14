@@ -19,21 +19,22 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#22D3EE',
-        tabBarInactiveTintColor: '#64748B',
+        tabBarActiveTintColor: '#00E5FF',
+        tabBarInactiveTintColor: '#4C6584',
         tabBarStyle: {
-          backgroundColor: '#0B1120',
-          borderTopColor: 'rgba(255,255,255,0.06)',
+          backgroundColor: '#07101F',
+          borderTopColor: 'rgba(56, 189, 248, 0.16)',
           borderTopWidth: 1,
           paddingTop: 6,
+          height: 64,
         },
         tabBarLabelStyle: {
-          fontSize: 10,
-          fontWeight: '600',
-          letterSpacing: 0.2,
+          fontSize: 9,
+          fontWeight: '700',
+          letterSpacing: 0.4,
         },
         tabBarItemStyle: {
-          paddingBottom: 4,
+          paddingBottom: 6,
         },
         tabBarHideOnKeyboard: true,
       }}
@@ -41,7 +42,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Dashboard',
+          title: 'Radar',
           tabBarIcon: ({ color }) => (
             <LayoutDashboard size={21} color={color} />
           ),
@@ -50,15 +51,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="movements"
         options={{
-          title: 'Pergerakan',
+          title: 'Manifest',
           tabBarIcon: ({ color }) => <Ship size={21} color={color} />,
         }}
       />
       <Tabs.Screen
         name="vessels"
         options={{
-          title: 'Data Maritim',
-          tabBarLabel: 'Data',
+          title: 'Data',
           tabBarIcon: ({ color }) => <Waves size={21} color={color} />,
         }}
       />

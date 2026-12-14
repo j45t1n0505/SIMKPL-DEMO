@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { RotateCcw, SlidersHorizontal } from 'lucide-react-native';
 
-import { BottomSheet } from '@/components/ui/BottomSheet';
+import { GlassBottomSheet } from '@/components/motion/GlassBottomSheet';
 import { Button } from '@/components/ui/Button';
 import { DateTimeField } from '@/components/ui/DateTimeField';
 import {
@@ -127,11 +127,12 @@ export function FilterSheet({
   };
 
   return (
-    <BottomSheet
+    <GlassBottomSheet
       visible={visible}
       onClose={onClose}
       title="Filter Pergerakan"
       subtitle="Susun kombinasi filter untuk mempersempit daftar kapal."
+      maxHeightRatio={0.92}
       footer={
         <View className="flex-row items-center gap-2 border-t border-white/[0.06] px-5 pt-4">
           <Button
@@ -331,6 +332,6 @@ export function FilterSheet({
           </Text>
         ) : null}
       </ScrollView>
-    </BottomSheet>
+    </GlassBottomSheet>
   );
 }

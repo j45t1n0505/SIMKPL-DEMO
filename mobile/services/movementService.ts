@@ -4,6 +4,8 @@ import type {
   MovementListResult,
   MovementMutationPayload,
   PaginationMeta,
+  QuickActionName,
+  QuickStatusResult,
   StatusAction,
   VesselMovement,
 } from '@/types/maritime';
@@ -31,7 +33,9 @@ export const movementService = {
 
     return {
       items: response.data.data ?? [],
-      meta: (response.data.meta as PaginationMeta | undefined) ?? fallbackMeta(response.data.data ?? []),
+      meta:
+        (response.data.meta as PaginationMeta | undefined) ??
+        fallbackMeta(response.data.data ?? []),
     };
   },
 
@@ -75,5 +79,20 @@ export const movementService = {
     );
 
     return response.data.data.movement;
+  },
+
+  async quickStatus(
+    id: number,
+    action: QuickActionName | 'auto' = 'auto',
+  ): Promise<QuickStatusResult> {
+    const response = await api.patch<
+      ApiEnvelope<{ movement: VesselMovement; applied_action: QuickActionName }>
+    >(`/vessel-movements/${id}/quick-status`, { action });
+
+    return {
+      movement: response.data.data.movement,
+      applied_action: response.data.data.applied_action,
+      message: response.data.message,
+    };
   },
 };

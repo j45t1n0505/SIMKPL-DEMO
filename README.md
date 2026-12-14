@@ -2,19 +2,29 @@
 
 Monorepo demo **SIMKPL**: backend Laravel + panel Filament + REST API, dan aplikasi mobile Expo/React Native untuk operasional pelabuhan.
 
-[![Unduh APK](https://img.shields.io/badge/Unduh-APK%20Android-3DDC84?logo=android&logoColor=white)](https://github.com/j45t1n0505/SIMKPL-DEMO/releases/latest/download/simkpl-maritime.apk)
+[![Versi](https://img.shields.io/badge/mobile-v2.0.0%20VTS%20Control-00E5FF)](https://github.com/j45t1n0505/SIMKPL-DEMO/releases)
+[![Unduh APK](https://img.shields.io/badge/Unduh-APK%20Android-3DDC84?logo=android&logoColor=white)](https://github.com/j45t1n0505/SIMKPL-DEMO/releases/latest/download/simkpl-maritime-v2.0.0.apk)
 [![Rilis](https://img.shields.io/github/v/release/j45t1n0505/SIMKPL-DEMO?label=rilis)](https://github.com/j45t1n0505/SIMKPL-DEMO/releases)
 
 ## Unduh Aplikasi Android (APK)
 
 APK siap pasang tersedia di halaman **Releases**:
 
-- **Unduh langsung:** https://github.com/j45t1n0505/SIMKPL-DEMO/releases/latest/download/simkpl-maritime.apk
+- **Unduh langsung:** https://github.com/j45t1n0505/SIMKPL-DEMO/releases/latest/download/simkpl-maritime-v2.0.0.apk
 - **Semua rilis:** https://github.com/j45t1n0505/SIMKPL-DEMO/releases
 
 Setelah terpasang, buka **Login → Server API** dan isi alamat backend SIMKPL yang sedang berjalan, misalnya `http://192.168.1.10:8000/api/v1`, lalu simpan.
 
 > APK demo memakai HTTP lokal (cleartext) agar mudah diuji di jaringan kantor. Untuk produksi gunakan HTTPS.
+
+## Apa yang Baru di v2.0.0 — VTS Control
+
+- **Radar dermaga interaktif** dengan sapuan berputar, cincin jangkauan, slot dermaga yang dapat diketuk, haptic feedback, dan kartu detail pegas berisi okupansi LOA vs panjang dermaga.
+- **Kartu manifest bergaya boarding pass** dengan sobekan tiket, rute kapal yang bergerak (Jadwal 10% → Sandar 55% → SPB 85% → Berangkat 100%), dan indikator fase voyage.
+- **Swipe aksi**: geser kiri untuk menyalin nomor PKK atau mengunduh manifest Excel; geser kanan (Admin/Port Officer) untuk aksi status cepat — setujui/terbitkan SPB, catat ATA, ATB, hingga ATD — dengan konfirmasi haptic.
+- **Detail voyage sinematik**: header parallaks, sticky bar `BlurView` glassmorphic, dan timeline ETA → ATA → ATB → ETD → ATD yang menggambar sendiri.
+- **Filter gelatin**: pill filter geser dengan animasi spring, glass bottom sheet yang dapat digeser untuk pelabuhan/dermaga/jenis kapal/rentang tanggal.
+- **Telemetry hidup**: angka rolling untuk statistik dashboard, skeleton manifest ber-shimmer, dan endpoint VTS v2 (`dashboard/v2-overview`, `quick-status`, export manifest tunggal).
 
 ## Akun Demo
 
@@ -48,9 +58,9 @@ Setiap folder memiliki README sendiri yang berisi dokumentasi lengkap:
 - **REST API v1 lengkap**: Sanctum Bearer Token, envelope JSON konsisten, rate limit login, export Excel.
 - **Workflow SPB**: draft → pending → approved/rejected → completed/cancelled dengan nomor PKK & SPB otomatis serta jejak persetujuan.
 - **Master data maritim**: pelabuhan, dermaga, agen, kapal, pergerakan, dan dokumen/sertifikat.
-- **Dashboard VTS**: statistik sandar, kedatangan/keberangkatan, tonase kargo, tren pergerakan, live traffic board.
+- **Dashboard VTS**: radar dermaga interaktif, statistik sandar, kedatangan/keberangkatan, tonase kargo, tren pergerakan, live traffic board.
 - **Laporan Excel** bergaya laporan pelabuhan dan **PDF** dokumen contoh.
-- **Aplikasi mobile**: login multi-peran, dashboard live, pergerakan (filter/sort/infinite scroll), detail dengan timeline ETA/ATA/ATB/ETD/ATD, form PKK, master data, unduh dokumen & Excel.
+- **Aplikasi mobile v2.0.0**: login multi-peran, radar VTS, kartu manifest swipe + animasi rute, filter gelatin, timeline voyage animasi, form PKK, master data, unduh dokumen & Excel.
 
 ## Menjalankan Secara Lokal
 

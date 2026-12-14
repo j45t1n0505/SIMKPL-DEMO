@@ -184,7 +184,7 @@ export default function ProfileScreen() {
     [user?.roles],
   );
 
-  const version = Constants.expoConfig?.version ?? '1.0.0';
+  const version = Constants.expoConfig?.version ?? '2.0.0';
   const buildNumber =
     Platform.OS === 'ios'
       ? Constants.expoConfig?.ios?.buildNumber
@@ -690,13 +690,15 @@ export default function ProfileScreen() {
           <View className="mt-3">
             <SectionCard
               title="Tentang Aplikasi"
-              subtitle="SIMKPL Maritime Control Tower"
+              subtitle="SIMKPL Maritime v2 · VTS Control"
               icon={<UserRound size={17} color="#67E8F9" />}
             >
               <View className="gap-2.5">
                 <View className="flex-row items-center justify-between">
                   <Text className="text-[11px] text-slate-500">Versi aplikasi</Text>
-                  <Text className="text-[11px] font-medium text-slate-300">v{version}</Text>
+                  <Text className="text-[11px] font-medium text-slate-300">
+                    v{version} VTS Control
+                  </Text>
                 </View>
                 <View className="flex-row items-center justify-between">
                   <Text className="text-[11px] text-slate-500">Build</Text>

@@ -2,7 +2,7 @@
   "expo": {
     "name": "SIMKPL Maritime",
     "slug": "simkpl-maritime",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "simkpl",
@@ -14,7 +14,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.simkpl.maritime",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true,
@@ -26,10 +26,10 @@
     },
     "android": {
       "package": "com.simkpl.maritime",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0B1120"
+        "backgroundColor": "#040914"
       },
       "softwareKeyboardLayoutMode": "resize",
       "permissions": [
@@ -49,7 +49,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 240,
           "resizeMode": "contain",
-          "backgroundColor": "#0B1120"
+          "backgroundColor": "#040914"
         }
       ],
       [
@@ -67,7 +67,7 @@
     },
     "extra": {
       "apiUrl": "http://127.0.0.1:8000/api/v1",
-      "appTagline": "Maritime Control Tower",
+      "appTagline": "VTS Control",
       "router": {
         "origin": false
       },

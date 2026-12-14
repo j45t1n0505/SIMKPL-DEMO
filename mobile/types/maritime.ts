@@ -241,6 +241,7 @@ export interface MovementAbilities {
   delete: boolean;
   approve: boolean;
   reject: boolean;
+  quick_status?: boolean;
 }
 
 export interface ApprovedBy {
@@ -259,6 +260,11 @@ export interface VesselMovement {
   status: MovementStatus;
   status_label: string;
   status_color: string;
+  voyage_phase: VoyagePhase;
+  voyage_phase_label: string;
+  voyage_phase_caption: string;
+  voyage_phase_tone: VoyageTone;
+  voyage_progress: number;
   voyage_number: string | null;
   captain_name: string | null;
   eta: string | null;
@@ -299,6 +305,7 @@ export interface VesselMovement {
   documents_count?: number;
   documents?: VesselDocument[];
   timeline: TimelineStep[];
+  quick_action: QuickActionDefinition | null;
   can: MovementAbilities;
   created_at: string | null;
   updated_at: string | null;
@@ -426,4 +433,145 @@ export interface DownloadResult {
   fileName: string;
   mimeType: string;
   size?: number;
+}
+
+/* ------------------------------------------------------------------------- */
+/* VTS 2.0 contracts                                                          */
+/* ------------------------------------------------------------------------- */
+
+export type VoyagePhase =
+  | 'scheduled'
+  | 'anchored'
+  | 'berthed'
+  | 'cleared'
+  | 'departed'
+  | 'cancelled';
+
+export type VoyageTone = 'radar' | 'harbor' | 'spb' | 'alert' | 'steel';
+
+export type QuickActionName =
+  | 'approve'
+  | 'mark_arrived'
+  | 'mark_berthed'
+  | 'mark_departed';
+
+export interface QuickActionDefinition {
+  action: QuickActionName;
+  label: string;
+  description: string;
+  tone: VoyageTone;
+  icon: string;
+  next_phase: VoyagePhase;
+  next_progress: number;
+}
+
+export interface QuickStatusResult {
+  movement: VesselMovement;
+  applied_action: QuickActionName;
+  message: string;
+}
+
+export interface BerthRadarVessel {
+  id: number;
+  name: string;
+  imo_number: string | null;
+  call_sign: string | null;
+  flag: string;
+  type: string;
+  type_label: string;
+  length_overall: number | null;
+  gross_tonnage: number | null;
+  shipping_agency_name: string | null;
+}
+
+export interface BerthRadarMovement {
+  id: number;
+  reference_number: string | null;
+  spb_number: string | null;
+  spb_date: string | null;
+  movement_type: MovementType;
+  status: MovementStatus;
+  status_label: string;
+  voyage_phase: VoyagePhase;
+  voyage_phase_label: string;
+  voyage_phase_tone: VoyageTone;
+  voyage_progress: number;
+  route_label: string;
+  eta: string | null;
+  ata: string | null;
+  atb: string | null;
+  etd: string | null;
+  atd: string | null;
+  berthed_at: string | null;
+  departure_at: string | null;
+  berth_minutes: number | null;
+  purpose: string | null;
+  cargo_description: string | null;
+  cargo_tonnage: number | null;
+  crew_count: number;
+  passenger_count: number;
+}
+
+export interface BerthRadar {
+  id: number;
+  port_id: number;
+  port?: Port | null;
+  code: string;
+  name: string;
+  display_name: string;
+  type: string;
+  type_label: string;
+  length_m: number | null;
+  depth_m: number | null;
+  capacity_gt: number | null;
+  is_active: boolean;
+  availability_status: 'available' | 'occupied' | 'maintenance';
+  availability_label: string;
+  occupancy_percent: number;
+  is_over_capacity: boolean;
+  vessel: BerthRadarVessel | null;
+  movement: BerthRadarMovement | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+export interface DashboardV2Stats {
+  total_ships_berthed: number;
+  occupancy_rate: number;
+  occupied_berths: number;
+  available_berths: number;
+  maintenance_berths: number;
+  total_berths: number;
+  active_berths: number;
+  eta_today: number;
+  etd_today: number;
+  pending_spb: number;
+  ready_departure: number;
+  total_tonnage_month: number;
+  tonnage_unit: string;
+  total_vessels: number;
+  documents_expiring_30_days: number;
+  generated_at: string;
+  timezone: string;
+}
+
+export interface DashboardV2Port {
+  id: number;
+  code: string;
+  name: string;
+  city: string;
+}
+
+export interface DashboardOverviewV2 {
+  stats: DashboardV2Stats;
+  port: DashboardV2Port | null;
+  berths: BerthRadar[];
+  traffic_chart: TrafficDay[];
+  active_vessels: VesselMovement[];
+  recent_movements: VesselMovement[];
+  capabilities: Capabilities;
+}
+
+export interface QuickStatusInput {
+  action?: QuickActionName | 'auto';
 }

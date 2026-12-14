@@ -44,11 +44,11 @@ class SeededApplicationTest extends TestCase
         $this->assertSame(12, Berth::count());
         $this->assertSame(5, ShippingAgency::count());
         $this->assertSame(15, Vessel::count());
-        $this->assertSame(30, VesselMovement::count());
+        $this->assertSame(33, VesselMovement::count());
         $this->assertSame(5, User::count());
 
-        $this->assertSame(30, VesselMovement::query()->distinct()->count('spb_number'));
-        $this->assertSame(30, VesselMovement::query()->distinct()->count('reference_number'));
+        $this->assertSame(33, VesselMovement::query()->distinct()->count('spb_number'));
+        $this->assertSame(33, VesselMovement::query()->distinct()->count('reference_number'));
 
         VesselMovement::query()->each(function (VesselMovement $movement): void {
             $this->assertMatchesRegularExpression('#^SPB/[A-Z]{3}/\d{4}/\d{4}$#', (string) $movement->spb_number);
