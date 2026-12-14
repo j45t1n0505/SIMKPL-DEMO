@@ -115,9 +115,9 @@ npm run ios
 
 1. URL tersimpan di SecureStore (diatur dari aplikasi).
 2. `EXPO_PUBLIC_API_URL` dari `.env`.
-3. Deteksi otomatis: host browser (web), IP LAN Metro (Expo Go), atau `10.0.2.2` (emulator Android).
-4. `expo.extra.apiUrl` pada `app.json`.
-5. Fallback `http://10.0.2.2:8000/api/v1`.
+3. Deteksi otomatis saat development: host browser (web), IP LAN Metro (Expo Go), atau `10.0.2.2` (emulator Android).
+4. `expo.extra.apiUrl` pada `app.json` — untuk build standalone default `http://127.0.0.1:8000/api/v1` (server berjalan di perangkat yang sama).
+5. Fallback terakhir `http://10.0.2.2:8000/api/v1`.
 
 ### Akun Demo
 
@@ -148,6 +148,7 @@ npm run ios
 ## Menghubungkan ke API
 
 - **Expo Web di perangkat yang sama** memakai `http://127.0.0.1:8000/api/v1` atau `http://localhost:8000/api/v1` (terdeteksi otomatis).
+- **APK standalone di perangkat yang sama dengan server** memakai `http://127.0.0.1:8000/api/v1` (default `app.json`).
 - **Emulator Android** menggunakan `10.0.2.2` untuk menjangkau `localhost` komputer.
 - **Simulator iOS** dapat memakai `127.0.0.1`.
 - **Perangkat fisik/Expo Go** memakai IP LAN komputer, misalnya `192.168.1.10`, dan berada pada Wi-Fi yang sama. URL ini dideteksi otomatis dari host Metro.
