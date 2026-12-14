@@ -470,6 +470,7 @@ Profil `production` menggunakan `autoIncrement: true`, sehingga EAS dapat menaik
 | `expo-doctor` melaporkan versi tidak cocok | Samakan versi dengan SDK Expo 52 menggunakan `npx expo install --fix`. |
 | `Unsupported host platform for Hermes compiler` saat `expo export` | Host build (misalnya Termux/Android) tidak menyediakan `hermesc`. Verifikasi bundle dengan `npx expo export --platform android --no-bytecode`; build EAS/Gradle pada Linux/macOS x64 tetap menghasilkan bytecode Hermes normal. |
 | `Cannot find module 'lightningcss.android-arm64.node'` | NativeWind membutuhkan binding native `lightningcss`. Proyek mendeklarasikan `lightningcss-android-arm64` pada `optionalDependencies`; jalankan ulang `npm install`. Paket tersebut otomatis dilewati di macOS/Linux/Windows. |
+| `Expected concurrency to be a number from 1 and up` saat `eas build` | Termux/Android melaporkan `os.cpus().length = 0` sehingga perhitungan fingerprint gagal. Jalankan `EAS_SKIP_AUTO_FINGERPRINT=1 eas build --platform android --profile preview`. |
 
 ## Keamanan
 
