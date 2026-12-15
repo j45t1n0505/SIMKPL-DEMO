@@ -67,6 +67,40 @@ simkpl-mobile/
 └── global.css
 ```
 
+## Panduan Cepat untuk Pemula
+
+Baru pertama kali? Pilih salah satu jalur berikut.
+
+### A. Hanya ingin mencoba aplikasi (tanpa coding)
+
+1. Unduh **APK** dari [GitHub Releases](https://github.com/j45t1n0505/SIMKPL-DEMO/releases).
+2. Pasang APK di HP Android (izinkan "instal dari sumber tidak dikenal" bila diminta).
+3. Nyalakan backend Laravel terlebih dahulu (lihat [panduan pemula](https://github.com/j45t1n0505/SIMKPL-DEMO#panduan-pemula--dari-nol-sampai-bisa-login) di README monorepo).
+4. Buka aplikasi → **Login → Server API**, isi alamat backend:
+   - HP yang sama dengan server: `http://127.0.0.1:8000/api/v1`
+   - HP lain di Wi-Fi yang sama: `http://IP-SERVER:8000/api/v1`
+   - Emulator Android: `http://10.0.2.2:8000/api/v1`
+5. Tekan **Uji Koneksi** → **Simpan** → login dengan `admin@simkpl.test` / `Simkpl#2026`.
+
+### B. Ingin menjalankan dari kode (Expo Go / emulator)
+
+Prasyarat: Node.js 20+, HP dengan aplikasi **Expo Go**, dan backend Laravel yang sudah berjalan.
+
+```bash
+npm install
+npm start
+```
+
+Setelah Metro menyala:
+
+- pindai **QR code** dengan Expo Go (HP dan komputer harus satu Wi-Fi),
+- tekan `w` untuk membuka di browser,
+- tekan `a` untuk emulator Android (butuh Android Studio).
+
+Jika aplikasi tidak menemukan API, buka **Login → Server API** dan isi manual, misalnya `http://192.168.1.10:8000/api/v1`.
+
+> **Istilah singkat:** *Metro* adalah bundler yang menyajikan kode JavaScript ke aplikasi; *Expo Go* adalah aplikasi pemutar agar Anda bisa mencoba tanpa membuat APK; *npm* adalah pengunduh library JavaScript.
+
 ## Kebutuhan Pengembangan
 
 - Node.js 20 atau lebih baru dan npm 10+.
@@ -77,8 +111,10 @@ simkpl-mobile/
 
 ## Instalasi
 
+> Langkah ini hanya untuk menjalankan dari kode. Jika memakai APK, lewati bagian ini.
+
 ```bash
-cp .env.example .env
+cp .env.example .env   # opsional; hanya jika ingin mengatur URL API manual
 npm install
 ```
 

@@ -43,32 +43,105 @@ SIMKPL adalah aplikasi manajemen lalu lintas kapal dan pelabuhan berbasis **Lara
 
 ## Instalasi
 
-```bash
-# 1. Dependency PHP
-composer install
+> Baru pertama kali? Ikuti urutan ini dari atas ke bawah. Semua perintah dijalankan dari folder `backend`.
 
-# 2. Konfigurasi environment
+### 1. Pasang dependency
+
+```bash
+composer install
+npm install
+```
+
+`composer install` mengunduh library PHP, `npm install` mengunduh alat build tampilan. Proses pertama bisa beberapa menit. Tanda berhasil: prompt terminal kembali tanpa pesan error.
+
+### 2. Siapkan file environment
+
+```bash
 cp .env.example .env
 php artisan key:generate
+```
 
-# 3. Buat database dan user (contoh MariaDB)
+Di PowerShell Windows gunakan `Copy-Item .env.example .env`. File `.env` berisi pengaturan rahasia dan tidak boleh di-commit.
+
+### 3. Nyalakan database
+
+| Sistem | Perintah |
+|---|---|
+| Windows (XAMPP) | Start **MySQL** dari XAMPP Control Panel |
+| macOS (Homebrew) | `brew services start mariadb` |
+| Linux (systemd) | `sudo systemctl start mariadb` |
+| Termux | `./scripts/start-mariadb.sh` |
+
+Cek database merespons:
+
+```bash
+mariadb-admin --protocol=tcp -h 127.0.0.1 -P 3306 ping
+```
+
+### 4. Buat database dan user (sekali saja)
+
+```bash
 mysql -u root -e "CREATE DATABASE simkpl CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -e "CREATE USER 'simkpl'@'localhost' IDENTIFIED BY 'Simkpl#2026';"
 mysql -u root -e "GRANT ALL PRIVILEGES ON simkpl.* TO 'simkpl'@'localhost'; FLUSH PRIVILEGES;"
-
-# 4. Migrasi dan seed data demo
-php artisan migrate:fresh --seed
-
-# 5. Build asset frontend
-npm install
-npm run build
-
-# 6. Jalankan aplikasi
-php artisan serve
 ```
+
+Jika `root` memakai password, tambahkan `-p` setelah `-u root`.
+
+### 5. Migrasi dan seed data demo
+
+```bash
+php artisan migrate:fresh --seed
+```
+
+`migrate` membuat tabel, `fresh` mengosongkan database lebih dulu (**hapus data lama**), dan `seed` mengisi 5 user, 15 kapal, 12 dermaga, serta 30 pergerakan. Tanda berhasil: `INFO Seeding database` lalu `DONE`.
+
+### 6. Build asset panel
+
+```bash
+npm run build
+```
+
+Tanda berhasil: `✓ built in ...`. Tanpa langkah ini panel admin bisa tampil tanpa CSS.
 
 > Jika `npm run build` gagal karena binary Vite tidak tersedia di lingkungan tertentu, jalankan langsung:
 > `node node_modules/vite/bin/vite.js build`.
+
+### 7. Jalankan server
+
+```bash
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+Tanda berhasil: `INFO Server running on [http://0.0.0.0:8000].` Biarkan terminal tetap terbuka; hentikan dengan `Ctrl+C`.
+
+Buka:
+
+- Panel admin — http://127.0.0.1:8000/admin
+- Portal read-only — http://127.0.0.1:8000/portal
+- Health check API — http://127.0.0.1:8000/api/v1/health
+
+Login dengan `admin@simkpl.test` / `Simkpl#2026`.
+
+### Menjalankan lagi setelah restart
+
+Setup hanya dilakukan sekali. Setelah komputer/HP menyala ulang:
+
+```bash
+./scripts/start-mariadb.sh        # Termux/Linux tanpa systemd
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+Di Windows/macOS, nyalakan MySQL/MariaDB lewat XAMPP atau layanan sistem terlebih dahulu.
+
+### Checklist berhasil
+
+- `http://127.0.0.1:8000/api/v1/health` → `"status":"operational"`.
+- `http://127.0.0.1:8000/admin` menampilkan halaman login.
+- Login admin berhasil dan dashboard menampilkan data demo.
+- `storage/logs/laravel.log` tidak berisi error baru.
+
+Untuk panduan yang lebih naratif (penjelasan istilah, cara menemukan IP LAN, menghubungkan APK), lihat **Panduan Pemula** pada [`README.md`](../README.md) monorepo.
 
 ## Troubleshooting
 
